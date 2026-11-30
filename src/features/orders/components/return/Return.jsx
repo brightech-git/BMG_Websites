@@ -12,6 +12,7 @@ import { useAddressesByCustomer, useCreateAddress, useUpdateAddress, useDeleteAd
 import { toast } from 'react-toastify';
 import { useRefundOrder } from "../../hooks/order/useOrderMutation";
 import { getImage } from "../../../../utils/getProductImages";
+import { DefaultBadge } from "@/components/ui";
 // ========== PROGRESS STEPPER ==========
 const ProgressStepper = ({ currentStep }) => {
     const steps = [
@@ -369,9 +370,7 @@ const AddressSelectionStep = ({
                                 <div className="flex items-center gap-1.5 mb-1">
                                     <h6 className="font-semibold text-xs text-[#7C2D12] truncate">{address.name}</h6>
                                     {address.isDefault && (
-                                        <span className="bg-[#10B981] text-white text-[8px] px-1.5 py-0.5 rounded-full">
-                                            Default
-                                        </span>
+                                        <DefaultBadge className="h-5 px-2 text-[0.625rem]" />
                                     )}
                                 </div>
                                 <p className="text-[10px] text-[#9A3412] leading-tight">
@@ -930,7 +929,6 @@ const ReturnReplaceFlow = () => {
             </div>
 
             {/* Address Modal */}
-            {showAddressModal && (
                 <AddressModal
                     show={showAddressModal}
                     onHide={() => setShowAddressModal(false)}
@@ -949,7 +947,6 @@ const ReturnReplaceFlow = () => {
                     onPincodeChange={handlePincodeChange}
                     pincodeAddress={pincodeAddress}
                 />
-            )}
 
             {/* Success Modal */}
             <SuccessModal
@@ -965,4 +962,4 @@ const ReturnReplaceFlow = () => {
     );
 };
 
-export default ReturnReplaceFlow;
+export default ReturnReplaceFlow;

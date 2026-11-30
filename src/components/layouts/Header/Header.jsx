@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Heart, LogOut, Menu, ShoppingCart, User, Video } from "lucide-react";
+import { Heart, LogOut, Menu, ShoppingBag, UserRound, Video } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDispatch } from "react-redux";
 import Mobilemenu from "../Mobilemenu";
@@ -22,14 +22,39 @@ function HeaderAction({ to, label, icon: Icon, count = 0 }) {
   return (
     <NavLink to={to} className="store-header-action" title={label}
       aria-label={count > 0 ? `${label}, ${count} items` : label}>
-      <Icon size={20} aria-hidden="true" />
-      {count > 0 && (
-        <span className="store-header-count" aria-hidden="true">
-          {count > 99 ? "99+" : count}
-        </span>
-      )}
+      <span className="store-header-action-icon">
+        <Icon strokeWidth={1.6} aria-hidden="true" />
+        {count > 0 && (
+          <span className="store-header-count" aria-hidden="true">
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
+      </span>
+      <span className="store-header-action-label">{label}</span>
     </NavLink>
   );
+}
+
+/** True once the page has scrolled past `threshold` px (with a little hysteresis). */
+function useScrolledPast(threshold = 24) {
+  const [scrolled, setScrolled] = useState(() => typeof window !== "undefined" && window.scrollY > threshold);
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled((prev) => (prev ? y > 4 : y > threshold));
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [threshold]);
+  return scrolled;
 }
 
 export default function Header({ isAuthenticated }) {
@@ -46,13 +71,27 @@ export default function Header({ isAuthenticated }) {
   const { data: headerFiltersResponse, isLoading } = useGetHeaderFilters();
   const headers = headerFiltersResponse?.data || [];
 
+  const scrolled = useScrolledPast(24);
+  const utilityRef = useRef(null);
+
+  // The spacer always reserves the full (expanded) header height so the page never
+  // jumps when the top bar slides away; the bar's height drives the slide distance.
   useLayoutEffect(() => {
     const header = headerRef.current;
     const spacer = spacerRef.current;
-    const resize = () => { spacer.style.height = `${header.offsetHeight}px`; };
+    const utility = utilityRef.current;
+    const resize = () => {
+      const utilityHeight = utility?.offsetHeight ?? 0;
+      header.style.setProperty("--utility-height", `${utilityHeight}px`);
+      // Measure only while expanded; the scrolled header is shorter on phones.
+      if (!header.hasAttribute("data-scrolled") || !spacer.style.height) {
+        spacer.style.height = `${header.offsetHeight}px`;
+      }
+    };
     const observer = new ResizeObserver(resize);
     resize();
     observer.observe(header);
+    if (utility) observer.observe(utility);
     return () => observer.disconnect();
   }, []);
 
@@ -64,7 +103,7 @@ export default function Header({ isAuthenticated }) {
   const confirmLogout = () => {
     setIsLogoutModalOpen(false);
     dispatch(logout());
-    ["user", "user_token", "userMobileNumber", "pendingUser"].forEach((key) =>
+    ["user", "user_token", "userMobileNumber", "pendingUser", "loginMethod"].forEach((key) =>
       localStorage.removeItem(key)
     );
     queryClient.clear();
@@ -74,11 +113,13 @@ export default function Header({ isAuthenticated }) {
   return (
     <>
       <div ref={spacerRef} aria-hidden="true" />
-      <header ref={headerRef} className="store-header">
-        <div className="store-header-utility">
+      <header ref={headerRef} className="store-header" data-scrolled={scrolled || undefined}>
+        <div ref={utilityRef} className="store-header-utility" aria-hidden={scrolled || undefined} inert={scrolled}>
           <div className="store-header-shell store-header-utility-inner">
             <Link to="/appointment" className="store-header-live">
-              <Video size={17} aria-hidden="true" /> BMG Live
+              <span className="store-header-live-dot" aria-hidden="true" />
+              <Video size={15} strokeWidth={1.75} aria-hidden="true" /> BMG Live
+              <span className="store-header-live-hint">Video shopping</span>
             </Link>
             <RatesDropdown ratesData={ratesData} />
           </div>
@@ -91,18 +132,19 @@ export default function Header({ isAuthenticated }) {
           <div className="store-header-delivery"><PincodeModal /></div>
           <div className="store-header-actions">
             <HeaderAction to={isAuthenticated ? "/account" : "/login"}
-              label={isAuthenticated ? "Account" : "Log in"} icon={User} />
+              label={isAuthenticated ? "Account" : "Sign in"} icon={UserRound} />
             <HeaderAction to="/wishlist" label="Wishlist" icon={Heart} count={isAuthenticated ? favoritesCount : 0} />
-            <HeaderAction to="/cart" label="Cart" icon={ShoppingCart} count={isAuthenticated ? cartCount : 0} />
+            <HeaderAction to="/cart" label="Cart" icon={ShoppingBag} count={isAuthenticated ? cartCount : 0} />
             {isAuthenticated && (
               <button type="button" className="store-header-action store-header-logout" aria-label="Log out"
                 title="Log out" onClick={() => setIsLogoutModalOpen(true)}>
-                <LogOut size={19} aria-hidden="true" />
+                <span className="store-header-action-icon"><LogOut strokeWidth={1.6} aria-hidden="true" /></span>
+                <span className="store-header-action-label">Log out</span>
               </button>
             )}
             <button type="button" ref={menuButtonRef} className="store-header-action store-header-menu"
               aria-label="Open menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)}>
-              <Menu size={22} aria-hidden="true" />
+              <span className="store-header-action-icon"><Menu strokeWidth={1.75} aria-hidden="true" /></span>
             </button>
           </div>
         </div>
@@ -115,9 +157,7 @@ export default function Header({ isAuthenticated }) {
 
       {isAuthenticated && (
         <LogoutModal isOpen={isLogoutModalOpen} onClose={() => setIsLogoutModalOpen(false)}
-          onConfirm={confirmLogout} title="Log out?" message="You can log back in to access your account."
-          confirmText="Log out" cancelText="Stay logged in" size="md"
-          confirmButtonClass="bg-orange-700 hover:bg-orange-800" icon={<LogOut className="text-3xl text-orange-700" />} />
+          onConfirm={confirmLogout} />
       )}
 
       <AnimatePresence>

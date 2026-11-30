@@ -9,9 +9,9 @@ import { fontSizes, headingSizes } from './fontSizes.js';
 
 // Font families mapped to CSS variables
 export const fontFamilies = {
-  primary: "var(--primary-font)",      // 'Gloock', 'serif'
-  secondary: "var(--secondary-font)",  // 'Domine', 'Lato', 'sans-serif'
-  title: "var(--title-font)",          // 'Dancing Script'
+  primary: "var(--primary-font)",      // Poppins
+  secondary: "var(--secondary-font)",  // Poppins
+  title: "var(--title-font)",          // Poppins
 };
 
 // Font weights

@@ -126,18 +126,18 @@ const RatesDropdown = ({ ratesData }) => {
                 {allRates.length > 2 && (
                     <motion.button
                         onClick={() => setIsOpen(!isOpen)}
-                        className="flex items-center gap-1 bg-gradient-to-r from-amber-50 to-amber-100 px-3 py-1.5 rounded-full shadow-sm border border-amber-200 hover:from-amber-100 hover:to-amber-200 transition-all duration-200"
+                        className="flex items-center gap-1 bg-white px-3 py-1.5 rounded-full shadow-sm border border-white/60 hover:bg-primary-subtle transition-all duration-200"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                     >
-                        <span className="text-xs font-semibold text-amber-800">
+                        <span className="text-xs font-semibold text-black">
                             {showAll ? "Show Less" : `+${allRates.length - 2} more`}
                         </span>
                         <motion.div
                             animate={{ rotate: isOpen ? 180 : 0 }}
                             transition={{ duration: 0.2 }}
                         >
-                            <ChevronDown size={14} className="text-amber-700" />
+                            <ChevronDown size={14} className="text-primary" />
                         </motion.div>
                     </motion.button>
                 )}
@@ -175,12 +175,12 @@ const RatesDropdown = ({ ratesData }) => {
                             {goldRates.length > 0 && (
                                 <div className="mb-4">
                                     <div className="flex items-center gap-2 mb-2">
-                                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-600" />
+                                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary-active" />
                                         <h4 className="font-semibold text-sm text-gray-700">Gold Rates</h4>
                                     </div>
                                     <div className="space-y-2">
                                         {goldRates.map(rate => (
-                                            <div key={rate.key} className="flex items-center justify-between p-2 hover:bg-amber-50 rounded-lg transition-colors">
+                                            <div key={rate.key} className="flex items-center justify-between p-2 hover:bg-primary-subtle rounded-lg transition-colors">
                                                 <div className="flex items-center gap-2">
                                                     <img
                                                         src={goldicon}
@@ -256,4 +256,4 @@ const RatesDropdown = ({ ratesData }) => {
     );
 };
 
-export default RatesDropdown;
+export default RatesDropdown;

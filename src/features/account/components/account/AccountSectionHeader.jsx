@@ -1,19 +1,30 @@
-export const accountButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white hover:bg-[var(--brand-hover)] disabled:opacity-50";
-export const accountField = "h-10 min-h-10 w-full min-w-0 rounded-xl border border-orange-200 bg-white px-3 text-base";
+import { buttonVariants } from "@/components/ui/button";
+import { controlClasses } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-export default function AccountSectionHeader({ icon: Icon, title, description, children }) {
+// Kept for older account screens that still use plain elements.
+export const accountButton = buttonVariants({ variant: "primary", size: "md" });
+export const accountField = cn(controlClasses, "h-11 px-3.5");
+
+/** Card header used at the top of every account section. */
+export default function AccountSectionHeader({ icon: Icon, title, description, children, className }) {
     return (
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-gradient-to-br from-white to-orange-100/70 p-4 sm:p-6">
-            <div className="flex min-w-0 items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--brand-primary)] text-white">
-                    <Icon size={22} aria-hidden="true" />
+        <header
+            className={cn(
+                "flex flex-wrap items-center justify-between gap-4 rounded-card border border-black/[0.06] bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_color-mix(in_srgb,var(--color-primary)_35%,transparent)] sm:p-5",
+                className
+            )}
+        >
+            <div className="flex min-w-0 items-center gap-3.5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-[color-mix(in_srgb,var(--color-primary)_75%,black)] text-white shadow-[0_6px_14px_-6px_color-mix(in_srgb,var(--color-primary)_90%,transparent)]">
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
-                <div>
-                    <h2 className="m-0 text-xl font-bold sm:text-2xl">{title}</h2>
-                    <p className="mt-1 text-sm !text-stone-700">{description}</p>
+                <div className="min-w-0">
+                    <h2 className="m-0 text-lg font-semibold tracking-tight text-black sm:text-xl">{title}</h2>
+                    {description && <p className="m-0 mt-0.5 text-sm font-light text-black">{description}</p>}
                 </div>
             </div>
-            {children}
+            {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
         </header>
     );
 }

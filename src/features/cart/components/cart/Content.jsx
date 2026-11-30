@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Clock3, ShoppingBag, Trash2 } from 'lucide-react';
-import { useSelector } from 'react-redux';
 import { useCart } from '../../hooks/cart/useCartQuery';
 import fallbackImage from '../../../../assets/icons/silverIcon.png';
-import UpdateMobileModal from '../../../../components/layouts/UpdateMobileModal';
 import { getProductImages } from '../../../../utils/getProductImages';
 import { formatCurrency, formatNumber, formatWeight } from '../../../../utils/index.js';
 
@@ -346,10 +344,6 @@ const Cart = () => {
         setDeleteSno,
     ] = useState(null);
 
-    const mobileNumber = useSelector(
-        (state) =>
-            state.user.user?.contactNumber
-    );
 
     /* =====================================================
        CART DATA
@@ -684,20 +678,7 @@ const Cart = () => {
         );
     }
 
-    /* =====================================================
-       MOBILE VALIDATION
-    ===================================================== */
-
-    if (!mobileNumber) {
-        return (
-            <UpdateMobileModal
-                open={true}
-                onClose={() =>
-                    navigate('/')
-                }
-            />
-        );
-    }
+    // Mobile verification is enforced by the RequireMobile route guard.
 
     /* =====================================================
        EMPTY CART

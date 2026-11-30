@@ -1,11 +1,11 @@
 .budget-corner {
-    font-family: 'Lato', sans-serif;
+    font-family: var(--primary-font);
     background-color: #f6f5f0;
     padding: clamp(2rem, 5vw, 3rem) 0;
 }
 
 .section-title {
-    font-family: 'Gloock', serif;
+    font-family: var(--primary-font);
     color: #404040;
     font-size: clamp(1.5rem, 4vw, 2.5rem);
     font-weight: 400;
@@ -21,7 +21,7 @@
     transform: translateX(-50%);
     width: 60px;
     height: 2px;
-    background: #cd865c;
+    background: #F16136;
 }
 
 .products-row {
@@ -59,8 +59,8 @@
     background: repeating-linear-gradient(90deg,
             transparent,
             transparent 8px,
-            #cd865c 8px,
-            #cd865c 16px);
+            #F16136 8px,
+            #F16136 16px);
     : 3;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .card-title {
-    font-family: 'Gloock', serif;
+    font-family: var(--primary-font);
     font-size: clamp(0.9rem, 2vw, 1.1rem);
     font-weight: 500;
     color: #404040;
@@ -127,7 +127,7 @@
 
 .price-tag {
     display: inline-block;
-    background: #cd865c;
+    background: #F16136;
     color: #ffffff;
     padding: clamp(0.2rem, 0.8vw, 0.4rem) clamp(0.6rem, 1.5vw, 1rem);
     border-radius: 20px;
@@ -144,8 +144,8 @@
     gap: 0.3rem;
     padding: clamp(0.3rem, 1vw, 0.6rem) clamp(0.6rem, 1.5vw, 1rem);
     background: transparent;
-    border: 1.5px solid #cd865c;
-    color: #cd865c;
+    border: 1.5px solid #F16136;
+    color: #F16136;
     border-radius: 20px;
     font-weight: 500;
     text-transform: uppercase;
@@ -156,7 +156,7 @@
 }
 
 .shop-btn:hover {
-    background: #cd865c;
+    background: #F16136;
     color: #ffffff;
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(205, 134, 92, 0.2);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getImage } from '../../utils/getProductImages';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const HeroBanner = ({
     title,
@@ -310,7 +311,7 @@ const HeroBanner = ({
             disabled={disabled}
             aria-label={label}
             className={`
-                w-8 h-8 rounded-full flex items-center justify-center text-base
+                w-10 h-10 rounded-full flex items-center justify-center text-base
                 border border-gray-300 transition-colors duration-150
                 ${disabled
                     ? 'bg-gray-100 text-gray-800 cursor-not-allowed border-gray-200'
@@ -370,7 +371,7 @@ const HeroBanner = ({
                                     disabled={!infinite && atStart}
                                     label="Previous"
                                 >
-                                    ‹
+                                    <ChevronLeft size={18} />
                                 </ArrowBtn>
                                 <ArrowBtn
                                     onClick={nextSlide}
@@ -378,8 +379,8 @@ const HeroBanner = ({
                                     label="Next"
                                     
                                 >
-                                    ›
-                                </ArrowBtn>
+                                    <ChevronRight size={18}/>
+                                </ArrowBtn >
                             </div>
                         </div>
                     )}

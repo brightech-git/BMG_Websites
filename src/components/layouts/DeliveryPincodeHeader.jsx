@@ -1,39 +1,60 @@
-import { useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, MapPin, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, CheckCircle2, ChevronDown, MapPin, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import { usePincode } from "../../context/pinocde/PincodeContext";
 import { checkPincodeService } from "../../features/address/api/pincodeChecking";
+import { Alert, Button, Dialog, DialogContent, Input } from "@/components/ui";
 
+const PERKS = [
+  { icon: Truck, text: "Delivery timelines for your area" },
+  { icon: PackageCheck, text: "Secure, tamper-proof packaging" },
+  { icon: ShieldCheck, text: "Accurate shipping at checkout" },
+];
+
+function useIsPhone() {
+  const query = "(max-width: 640px)";
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setIsPhone(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isPhone;
+}
+
+/**
+ * "Deliver to" chip in the header + the PIN code dialog
+ * (centred dialog on desktop, bottom sheet on phones).
+ */
 export default function DeliveryPincodeHeader() {
-  const { pincode, updatePincode } = usePincode();
-  const id = useId();
-  const dialogRef = useRef(null);
-  const triggerRef = useRef(null);
+  const { pincode, pincodeData, updatePincode } = usePincode();
+  const isPhone = useIsPhone();
   const inputRef = useRef(null);
   const pendingRef = useRef(null);
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
-  function openDialog() {
-    setDraft(pincode);
-    setError("");
-    dialogRef.current.showModal();
-    inputRef.current.focus();
-  }
-
-  function closeDialog() {
-    pendingRef.current = null;
-    setIsChecking(false);
-    dialogRef.current.close();
-    triggerRef.current.focus();
+  function handleOpenChange(next) {
+    if (next) {
+      setDraft(pincode || "");
+      setError("");
+      setSaved(false);
+    } else {
+      pendingRef.current = null;
+      setIsChecking(false);
+    }
+    setOpen(next);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (pendingRef.current) return;
     if (!/^\d{6}$/.test(draft)) {
-      setError("Enter a 6-digit PIN code.");
-      inputRef.current.focus();
+      setError("Enter a valid 6-digit PIN code.");
+      inputRef.current?.focus();
       return;
     }
 
@@ -46,19 +67,21 @@ export default function DeliveryPincodeHeader() {
       const response = await checkPincodeService(draft);
       if (pendingRef.current !== request) return;
       if (response?.status !== true) {
-        setError(response?.message || "Delivery is currently unavailable for this PIN code.");
+        setError(response?.message || "Sorry, we don't deliver to this PIN code yet.");
         return;
       }
-
       await updatePincode(draft, {
         pincode: draft,
         serviceable: true,
         services: response.data || [],
         checkedAt: new Date().toISOString(),
       });
-      if (pendingRef.current === request) closeDialog();
+      if (pendingRef.current === request) {
+        setSaved(true);
+        setTimeout(() => setOpen(false), 900);
+      }
     } catch {
-      if (pendingRef.current === request) setError("Couldn’t check delivery. Please try again.");
+      if (pendingRef.current === request) setError("Couldn't check delivery right now. Please try again.");
     } finally {
       if (pendingRef.current === request) {
         pendingRef.current = null;
@@ -67,55 +90,96 @@ export default function DeliveryPincodeHeader() {
     }
   }
 
+  const serviceable = Boolean(pincode && pincodeData?.serviceable);
+
   return (
-    <>
-      <button ref={triggerRef} type="button" className="flex min-h-11 items-center gap-2.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-left text-orange-700 hover:bg-orange-100 max-[991px]:w-full" aria-haspopup="dialog"
-        aria-controls={id} onClick={openDialog}>
-        <MapPin size={18} aria-hidden="true" />
-        <span className="grid gap-0.5 whitespace-nowrap leading-tight max-[991px]:flex max-[991px]:flex-1 max-[991px]:flex-wrap max-[991px]:items-baseline max-[991px]:gap-1.5">
-          <span className="text-xs">Deliver to</span>
-          <strong className="text-sm text-stone-900">{pincode || "Set PIN code"}</strong>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <button
+        type="button"
+        onClick={() => handleOpenChange(true)}
+        aria-haspopup="dialog"
+        className="group flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-background py-1 pr-3 pl-1.5 text-left font-sans transition-colors hover:border-primary/60 hover:bg-primary-subtle max-[991px]:h-9 max-[991px]:w-full max-[991px]:rounded-lg max-[991px]:border-0 max-[991px]:bg-primary-subtle max-[991px]:pl-2.5"
+      >
+        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary max-[991px]:size-auto max-[991px]:bg-transparent">
+          <MapPin className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          {serviceable && (
+            <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-success max-[991px]:hidden" aria-hidden="true" />
+          )}
         </span>
-        <ChevronDown size={15} aria-hidden="true" />
+        <span className="grid gap-0.5 leading-tight whitespace-nowrap max-[991px]:flex max-[991px]:flex-1 max-[991px]:items-baseline max-[991px]:gap-1.5">
+          <span className="text-[11px] font-light text-black">Deliver to</span>
+          <span className="text-sm font-semibold text-black max-[991px]:text-xs">{pincode || "Enter PIN code"}</span>
+        </span>
+        <ChevronDown className="size-4 text-black/50 transition-transform group-hover:translate-y-px" strokeWidth={1.75} aria-hidden="true" />
       </button>
 
-      <dialog ref={dialogRef} id={id} className="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-[26rem] max-h-[calc(100dvh-2rem)] overflow-auto rounded-2xl border border-orange-200 bg-white p-0 text-stone-900 shadow-xl backdrop:bg-stone-950/40 max-[540px]:inset-x-0 max-[540px]:bottom-0 max-[540px]:top-auto max-[540px]:m-0 max-[540px]:w-full max-[540px]:max-w-none max-[540px]:max-h-[calc(100dvh-1rem)] max-[540px]:rounded-b-none" aria-labelledby={`${id}-title`}
-        onCancel={(event) => { event.preventDefault(); closeDialog(); }}
-        onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
-        <div className="p-2 sm:p-4 max-[540px]:pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="mb-2 gap-2 flex items-start justify-between">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-orange-700">
-              <MapPin size={22} aria-hidden="true" />
+      <DialogContent
+        side={isPhone ? "bottom" : "center"}
+        className="sm:max-w-md"
+        title="Where should we deliver?"
+        description="Enter your PIN code to see delivery options for your area."
+      >
+        {saved ? (
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
+              <CheckCircle2 className="size-7" />
             </span>
-            <div>    
-              <h2 className="mb-1.5 text-lg sm:text-xl font-bold !text-stone-900" id={`${id}-title`}>Delivery PIN code</h2>
-              <p id={`${id}-help`} className="text-xs sm:text-sm !text-stone-600">Enter your 6-digit PIN code to check delivery availability.</p>
-            </div>
-          
-           
-            <button type="button" className="grid h-11 w-11 place-items-center rounded-xl text-stone-600 hover:bg-orange-50 hover:text-orange-700" onClick={closeDialog} aria-label="Close delivery settings">
-              <X size={21} aria-hidden="true" />
-            </button>
+            <p className="m-0 text-base font-semibold text-black">We deliver to {draft}</p>
+            <p className="m-0 text-sm font-light text-black">Your PIN code is saved for this device.</p>
           </div>
-         
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="grid gap-2 pb-[env(safe-area-inset-bottom)]">
+            <div className="grid gap-1">
+              <label htmlFor="header-pincode" className="text-sm font-medium text-black">
+                PIN code
+              </label>
+              <Input
+                ref={inputRef}
+                id="header-pincode"
+                size="sm"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                autoFocus
+                placeholder="e.g. 625001"
+                value={draft}
+                readOnly={isChecking}
+                invalid={Boolean(error)}
+                aria-describedby={error ? "header-pincode-error" : undefined}
+                startIcon={<MapPin className="text-primary" strokeWidth={1.75} />}
+                className="text-base  font-medium tracking-[0.2em] placeholder:tracking-normal"
+                onChange={(event) => {
+                  setDraft(event.target.value.replace(/\D/g, "").slice(0, 6));
+                  setError("");
+                }}
+              />
+              {error && (
+                <div id="header-pincode-error">
+                  <Alert variant="error">{error}</Alert>
+                </div>
+              )}
+              {!error && pincode && (
+                <p className="m-0 text-xs font-light text-black">
+                  Currently delivering to <span className="font-semibold">{pincode}</span>
+                </p>
+              )}
+            </div>
 
-          <form className="mt-4 grid gap-2.5" onSubmit={handleSubmit} noValidate>
-            <label className="font-bold" htmlFor={`${id}-input`}>PIN code</label>
-            <input className="h-12 w-full rounded-xl border border-orange-200 bg-white px-3 py-2 text-base" ref={inputRef} id={`${id}-input`} type="text" inputMode="numeric" autoComplete="postal-code"
-              aria-describedby={`${id}-help${error ? ` ${id}-error` : ""}`}
-              aria-invalid={Boolean(error)} placeholder="e.g. 625001" value={draft} readOnly={isChecking}
-              onChange={(event) => {
-                setDraft(event.target.value.replace(/\D/g, "").slice(0, 6));
-                setError("");
-              }} />
-            {error && <p id={`${id}-error`} className="text-sm !text-red-700" role="alert">{error}</p>}
-            <button type="submit" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-700 px-3 py-2 font-bold text-white enabled:hover:bg-orange-800 disabled:cursor-wait disabled:opacity-75" disabled={isChecking}>
-              <span role="status">{isChecking ? "Checking delivery…" : "Check delivery"}</span>
-              {!isChecking && <ArrowRight size={18} aria-hidden="true" />}
-            </button>
+            <Button type="submit" size="lg" block loading={isChecking} disabled={draft.length !== 6 && !isChecking}>
+              {isChecking ? "Checking delivery" : "Check delivery"}
+              {!isChecking && <ArrowRight />}
+            </Button>
+
+            <ul className="m-0 grid list-none gap-2.5 rounded-control bg-primary-subtle p-4">
+              {PERKS.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-2.5 text-xs text-black">
+                  <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
+                  {text}
+                </li>
+              ))}
+            </ul>
           </form>
-        </div>
-      </dialog>
-    </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

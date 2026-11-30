@@ -24,7 +24,7 @@
 }
 
 .onsale-title-text {
-background: var(--gradient-border);
+    background: var(--gradient-border);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -33,7 +33,7 @@ background: var(--gradient-border);
     font-weight: bolder;
     font-size: 40px;
     text-align: center;
-}   
+}
 
 
 
@@ -41,7 +41,7 @@ background: var(--gradient-border);
 .collections-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap:0px;
+    gap: 0px;
     align-items: center;
 }
 
@@ -51,7 +51,7 @@ background: var(--gradient-border);
     padding: 0rem 2rem;
 }
 
- .collection-card {
+.collection-card {
     height: 500px;
     position: relative;
     border-radius: 15px;
@@ -110,11 +110,11 @@ background: var(--gradient-border);
     position: absolute;
     top: 20px;
     right: 20px;
-    background: var(--primary-hover-color, #cd865c);
+    background: var(--primary-hover-color, #F16136);
     color: var(--white-color, #fff);
     padding: 8px 16px;
     border-radius: 20px;
-    font-family: var(--secondary-font, 'Roboto', sans-serif);
+    font-family: var(--secondary-font);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
@@ -153,20 +153,20 @@ background: var(--gradient-border);
 
 .main-collection .collection-name {
     font-size: 28px;
-    font-family: var(--primary-font, 'Playfair Display', serif);
+    font-family: var(--primary-font);
     font-weight: 400;
     color: var(--white-color);
 }
 
 .secondary-collection .collection-name {
     font-size: 20px;
-    font-family: var(--primary-font, 'Playfair Display', serif);
+    font-family: var(--primary-font);
     font-weight: 400;
     color: var(--white-color);
 }
 
 .collection-description {
-    font-family: var(--secondary-font, 'Roboto', sans-serif);
+    font-family: var(--secondary-font);
     font-size: 16px;
     color: rgba(255, 255, 255, 0.9);
     margin-bottom: 25px;
@@ -187,7 +187,7 @@ background: var(--gradient-border);
     border: none;
     padding: 0;
     cursor: pointer;
-    font-family: var(--secondary-font, 'Roboto', sans-serif);
+    font-family: var(--secondary-font);
     font-size: 14px;
     font-weight: 500;
     color: var(--white-color, #fff);
@@ -229,8 +229,8 @@ background: var(--gradient-border);
 }
 
 .collection-card:hover .arrow-icon {
-    background: var(--primary-hover-color, #cd865c);
-    border-color: var(--primary-hover-color, #cd865c);
+    background: var(--primary-hover-color, #F16136);
+    border-color: var(--primary-hover-color, #F16136);
     transform: scale(1.1);
 }
 
@@ -342,7 +342,7 @@ background: var(--gradient-border);
 
 .error-message p,
 .empty-state p {
-    font-family: var(--secondary-font, 'Roboto', sans-serif);
+    font-family: var(--secondary-font);
     color: var(--primary-text-color, #333);
     font-size: 16px;
     margin: 0;
@@ -351,11 +351,11 @@ background: var(--gradient-border);
 .retry-button {
     margin-top: 20px;
     padding: 10px 20px;
-    background: var(--primary-hover-color, #cd865c);
+    background: var(--primary-hover-color, #F16136);
     color: var(--white-color, #fff);
     border: none;
     border-radius: 5px;
-    font-family: var(--secondary-font, 'Roboto', sans-serif);
+    font-family: var(--secondary-font);
     font-size: 14px;
     cursor: pointer;
     transition: background 0.3s ease;
@@ -391,9 +391,10 @@ background: var(--gradient-border);
     .main-collection .collection-name {
         font-size: 24px;
     }
-         .main-collection{
-            padding: 1rem;
-         }
+
+    .main-collection {
+        padding: 1rem;
+    }
 
     .secondary-collection .collection-name {
         font-size: 18px;
@@ -458,9 +459,10 @@ background: var(--gradient-border);
         padding: 15px;
 
     }
-          .main-collection {
-              padding: 5px;
-          }
+
+    .main-collection {
+        padding: 5px;
+    }
 }
 
 /* Mobile screens (576px to 767px) */
@@ -536,11 +538,12 @@ background: var(--gradient-border);
 /* Small mobile screens (575px and below) */
 @media (max-width: 575px) {
 
-.main-collection{
-    height: auto;
-    width: 300px;
-    margin: 0 auto;
-}
+    .main-collection {
+        height: auto;
+        width: 300px;
+        margin: 0 auto;
+    }
+
     .collections-showcase {
         padding: 40px 0;
     }
@@ -569,7 +572,7 @@ background: var(--gradient-border);
 
     .collection-card {
         height: 300px;
-        
+
     }
 
     .main-collection .collection-content {
@@ -641,15 +644,16 @@ background: var(--gradient-border);
         font-size: 22px;
     }
 
-    .main-collection{
+    .main-collection {
         height: auto;
         width: 250px;
-     
+
     }
+
     .collection-card {
         height: 260px;
     }
-         
+
 
     .secondary-collection .collection-card {
         height: 100px;
@@ -696,8 +700,8 @@ background: var(--gradient-border);
     }
 
     .collection-card:hover .arrow-icon {
-        background: var(--primary-hover-color, #cd865c);
-        border-color: var(--primary-hover-color, #cd865c);
+        background: var(--primary-hover-color, #F16136);
+        border-color: var(--primary-hover-color, #F16136);
         transform: scale(1.1);
     }
 
@@ -714,7 +718,7 @@ background: var(--gradient-border);
 
 /* Accessibility improvements */
 .collection-card:focus-visible {
-    outline: 2px solid var(--primary-hover-color, #cd865c);
+    outline: 2px solid var(--primary-hover-color, #F16136);
     outline-offset: 2px;
 }
 

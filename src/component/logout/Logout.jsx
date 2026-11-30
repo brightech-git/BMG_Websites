@@ -1,134 +1,108 @@
-// components/modals/LogoutModal.jsx
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { FaSignOutAlt, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
-import 'animate.css';
+import { useEffect, useState } from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { LogOut, ShieldCheck, X } from "lucide-react";
+import { Button } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
+function useIsPhone() {
+  const query = "(max-width: 640px)";
+  const [isPhone, setIsPhone] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setIsPhone(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return isPhone;
+}
+
+/**
+ * Log out confirmation. A centred dialog on larger screens and a bottom
+ * sheet on phones. Keeps the old props (isOpen, onClose, onConfirm, title,
+ * message, confirmText, cancelText, icon) so existing callers keep working.
+ */
 const LogoutModal = ({
-    isOpen = false,
-    onClose = () => { },
-    onConfirm = () => { },
-    title = "Confirm Logout",
-    message = "Are you sure you want to logout?",
-    confirmText = "Logout",
-    cancelText = "Cancel",
-    icon = <FaSignOutAlt className="text-4xl text-[#F97316]" />,
-    confirmButtonClass = "bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#F97316]",
-    cancelButtonClass = "border-2 border-[#FED7AA] hover:bg-[#FFF7ED] text-[#7C2D12]",
-    size = "md",
-    closeOnBackdropClick = true,
-    showCloseButton = true,
+  isOpen = false,
+  onClose = () => {},
+  onConfirm = () => {},
+  title = "Log out?",
+  message = "You can log back in any time to see your orders, wishlist and cart.",
+  confirmText = "Log out",
+  cancelText = "Stay logged in",
+  icon,
 }) => {
-    if (!isOpen) return null;
+  const isPhone = useIsPhone();
 
-    const sizeClasses = {
-        sm: "max-w-sm",
-        md: "max-w-md",
-        lg: "max-w-lg",
-    };
+  const handleConfirm = () => {
+    onConfirm();
+    onClose();
+  };
 
-    const handleBackdropClick = (e) => {
-        if (closeOnBackdropClick && e.target === e.currentTarget) {
-            onClose();
-        }
-    };
-
-    const handleConfirm = () => {
-        onConfirm();
-        onClose();
-    };
-
-    const modalContent = (
-        <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate__animated animate__fadeIn"
-            onClick={handleBackdropClick}
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-[2px] transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <DialogPrimitive.Popup
+          className={cn(
+            "fixed z-[1001] w-full overflow-hidden bg-white font-sans text-black shadow-popover outline-none transition-[opacity,scale,translate] duration-200",
+            isPhone
+              ? "inset-x-0 bottom-0 rounded-t-[1.5rem] pb-[env(safe-area-inset-bottom)] data-starting-style:translate-y-full data-ending-style:translate-y-full"
+              : "top-1/2 left-1/2 max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-[1.25rem] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0"
+          )}
         >
-            <div
-                className={`
-                    relative bg-white rounded-2xl shadow-2xl border-2 border-[#FED7AA] 
-                    animate__animated animate__fadeInUp animate__faster
-                    ${sizeClasses[size]} w-full
-                `}
-            >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <div className="w-12 h-1 bg-gradient-to-r from-[#F97316] to-[#EA580C] rounded-full"></div>
-                </div>
+          {/* soft brand glow behind the icon */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-primary-subtle to-white"
+          />
 
-                {showCloseButton && (
-                    <button
-                        onClick={onClose}
-                        className="absolute top-4 right-4 w-8 h-8 rounded-lg hover:bg-[#FFF7ED] text-[#9A3412] hover:text-[#F97316] transition-all duration-300 hover:rotate-90 flex items-center justify-center"
-                    >
-                        <FaTimes size={16} />
-                    </button>
-                )}
+          {isPhone && (
+            <div aria-hidden="true" className="relative mx-auto mt-2.5 h-1 w-10 rounded-full bg-black/15" />
+          )}
 
-                <div className="p-6 text-center">
-                    <div className="mb-4 animate__animated animate__pulse animate__infinite animate__slow">
-                        <div className="w-20 h-20 mx-auto bg-[#FFF7ED] rounded-full flex items-center justify-center border-2 border-[#FED7AA]">
-                            {icon}
-                        </div>
-                    </div>
+          <DialogPrimitive.Close
+            aria-label="Close"
+            className="absolute top-3 right-3 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full text-black transition-colors hover:bg-black/5"
+          >
+            <X className="size-[1.125rem]" strokeWidth={1.75} />
+          </DialogPrimitive.Close>
 
-                    <h3 className="text-lg font-bold text-[#7C2D12] mb-2 animate__animated animate__fadeInDown">
-                        {title}
-                    </h3>
-
-                    <p className="text-sm text-[#9A3412] mb-6 animate__animated animate__fadeInUp animate__delay-1s">
-                        {message}
-                    </p>
-
-                    <div className="flex gap-3">
-                        <button
-                            onClick={onClose}
-                            className={`
-                                flex-1 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300
-                                hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#F97316]/20
-                                animate__animated animate__fadeInLeft
-                                ${cancelButtonClass}
-                            `}
-                        >
-                            {cancelText}
-                        </button>
-                        <button
-                            onClick={handleConfirm}
-                            className={`
-                                flex-1 px-4 py-3 rounded-xl text-sm font-medium text-white
-                                transition-all duration-300 hover:scale-105 hover:shadow-lg
-                                focus:outline-none focus:ring-2 focus:ring-[#F97316]/20
-                                animate__animated animate__fadeInRight
-                                ${confirmButtonClass}
-                            `}
-                        >
-                            <span className="flex items-center justify-center gap-2">
-                                <FaSignOutAlt size={14} />
-                                {confirmText}
-                            </span>
-                        </button>
-                    </div>
-                </div>
-
-                <div className="px-6 pb-4 text-center">
-                    <p className="text-[10px] text-[#9A3412]/60 animate__animated animate__fadeIn">
-                        This action will end your current session
-                    </p>
-                </div>
+          <div className="relative px-6 pt-8 pb-6 text-center sm:px-7">
+            <div className="mx-auto flex size-[4.5rem] items-center justify-center rounded-full bg-white shadow-[0_8px_24px_-8px_color-mix(in_srgb,var(--color-primary)_55%,transparent)] ring-1 ring-primary/15">
+              <div className="flex size-14 items-center justify-center rounded-full bg-primary text-white">
+                {icon ?? <LogOut className="size-6 translate-x-px" strokeWidth={1.75} />}
+              </div>
             </div>
-        </div>
-    );
 
-    return ReactDOM.createPortal(modalContent, document.body);
+            <DialogPrimitive.Title className="mt-5 text-xl font-semibold tracking-tight text-black">
+              {title}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="mx-auto mt-2 max-w-[18rem] text-sm leading-relaxed font-light text-black">
+              {message}
+            </DialogPrimitive.Description>
+
+            <div className="mt-7 grid gap-2.5">
+              <Button size="lg" block onClick={handleConfirm} autoFocus>
+                <LogOut strokeWidth={1.75} aria-hidden="true" />
+                {confirmText}
+              </Button>
+              <Button size="lg" variant="outline" block onClick={onClose}>
+                {cancelText}
+              </Button>
+            </div>
+
+            <p className="mt-5 flex items-center justify-center gap-1.5 text-xs font-light text-black">
+              <ShieldCheck className="size-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              This ends your session on this device.
+            </p>
+          </div>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
 };
-
-// Destructive variant
-export const DestructiveLogoutModal = (props) => (
-    <LogoutModal
-        {...props}
-        title={props.title || "⚠️ Warning: Logout"}
-        message={props.message || "Are you sure you want to logout? You'll need to login again to access your account."}
-        confirmButtonClass={props.confirmButtonClass || "bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400"}
-        icon={props.icon || <FaExclamationTriangle className="text-4xl text-red-500" />}
-    />
-);
 
 export default LogoutModal;

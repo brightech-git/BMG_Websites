@@ -40,15 +40,19 @@ import Orders from "./features/account/components/account/Order/Order";
 import OrderDetail from "./features/account/components/account/OrderDetails/OrderDetails";
 import AddressManager from "./features/account/components/account/Address/AddressManager";
 import Dashboard from "./features/account/components/account/Dashboard/Dashboard";
+import Profile from "./features/account/components/account/Profile/Profile";
 
 import SchemePage from "./features/scheme/components/Scheme";
 
 import ScrollToTop from "./components/layouts/ScrolltoTop";
 import PolicyPage from './features/policies/components/Risk Mitigation & Compliance Policy';
 import PrivateRoute from "./route/UserPrivateRoute";
+import RequireMobile from "./route/RequireMobile";
+import VerifyMobile from "./features/auth/components/VerifyMobile";
 
 import "./App.css";
 import ReturnReplaceFlow from "./features/orders/components/return/Return";
+import UiKitPage from "./features/ui-kit/UiKitPage";
 
 function App() {
   return (
@@ -92,15 +96,23 @@ function App() {
           <Route path="/bangle-size-guide" element={<BangleSizeGuide />} />
           <Route path="/ring-size-guide" element={<RingSizeGuide />} />
 
+          {/* UI KIT: internal preview of shared components (not linked anywhere) */}
+          <Route path="/ui-kit" element={<UiKitPage />} />
+
           {/* APPOINTMENT */}
           <Route path="/appointment" element={<Appointment />} />
 
           {/* 🔐 PROTECTED ROUTES */}
           <Route element={<PrivateRoute />}>
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/payment/:orderId" element={<PaymentPage />} />
+            <Route path="/verify-mobile" element={<VerifyMobile />} />
+
+            {/* Shopping routes need a verified mobile number (Google sign-ups) */}
+            <Route element={<RequireMobile />}>
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/payment/:orderId" element={<PaymentPage />} />
+            </Route>
             <Route path="/payment-success" element={<PaymentStatus />} />
 
           
@@ -108,6 +120,7 @@ function App() {
               <Route path="/account" element={<AccountPage />}>
                 <Route index element={<Dashboard />} />
                 <Route path="dashboard" element={<Dashboard />} />
+                <Route path="profile" element={<Profile />} />
                 <Route path="orders" element={<Orders />} />
                 <Route path="orderdetails/:id" element={<OrderDetail />} />
                 <Route path="address" element={<AddressManager />} />

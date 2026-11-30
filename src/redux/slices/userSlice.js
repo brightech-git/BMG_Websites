@@ -3,6 +3,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { loginUser, registerUser, verifyOtpService, forgotPasswordService, resetPasswordService, changePasswordService, googleLoginService ,updateContactNumber } from '../../features/auth/api/AuthService';
 import { toast } from 'react-toastify';
 import { getProfile } from '../../features/account/api/profileService';
+import { setLoginMethod } from '../../features/auth/lib/mobileVerification';
 
 // Safely parse localStorage user
 const getInitialUser = () => {
@@ -42,6 +43,7 @@ export const login = createAsyncThunk('user/login', async (loginData, thunkAPI) 
         const response = await loginUser(loginData); 
         // console.log('Login Response:', response); // Debug
          localStorage.setItem('user_token', response.token);
+        setLoginMethod('password');
         // localStorage.setItem('user', JSON.stringify(response?.user || response));
         // localStorage.setItem('userMobileNumber', response.contact || response.contactNumber);
       
@@ -182,6 +184,7 @@ export const googleLogin = createAsyncThunk(
             
             // Save to localStorage
             localStorage.setItem('user_token', response.token);
+            setLoginMethod('google');
             // localStorage.setItem('userMobileNumber', response.contact || response.contactNumber);
             if (response) {
                 await thunkAPI.dispatch(fetchUser());
@@ -385,4 +388,4 @@ const userSlice = createSlice({
 });
 
 export const { logout, clearError } = userSlice.actions;
-export default userSlice.reducer;
+export default userSlice.reducer;

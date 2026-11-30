@@ -160,7 +160,7 @@
     text-align: center;
     padding: 2rem;
     color: var(--primary-text-color);
-    font-family: 'Lato', sans-serif;
+    font-family: var(--primary-font);
 }
 
 .category-error {

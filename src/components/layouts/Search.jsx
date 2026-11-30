@@ -248,12 +248,17 @@ const ItemSearch = () => {
 
   return (
     <div ref={containerRef} className="relative w-full max-w-xl mx-auto">
-      <div className="relative flex items-center gap-1">
+      <div className="group relative flex items-center">
+        <Search
+          className="pointer-events-none absolute left-4 size-[18px] text-black/50 transition-colors group-focus-within:text-primary max-[991px]:left-3.5 max-[991px]:size-4"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <input
           ref={inputRef}
           type="text"
-          className="w-full px-4 py-3 pl-12 pr-12 w-full text-[var(--primary-text-color)] h-[45px] bg-white border border-[var(--primary-hover-color)] rounded-md focus:outline-none focus:border-[var(--primary-hover-color)] focus:ring-2 focus:ring-[var(--primary-hover-color)] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          placeholder={isListening ? "🎤 Listening... Speak now" : "Search rings, necklaces..."}
+          className="h-11 w-full rounded-full border border-border bg-muted/70 pr-[6.5rem] pl-11 font-sans text-sm text-black transition-[background-color,border-color,box-shadow] outline-none placeholder:font-light placeholder:text-black/45 hover:border-black/20 focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60 max-[991px]:h-10 max-[991px]:pl-10"
+          placeholder={isListening ? "Listening... speak now" : "Search rings, necklaces, bangles"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -262,47 +267,43 @@ const ItemSearch = () => {
           aria-label="Search products"
         />
 
-        <Search
-          className="absolute left-1 text-[var(--primary-hover-color)]"
-          size={16}
-          aria-hidden="true"
-        />
+        <div className="absolute right-1.5 flex items-center gap-0.5">
+          {query && !isListening && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-black/50 transition-colors hover:bg-black/5 hover:text-black"
+              aria-label="Clear search"
+            >
+              <X size={16} strokeWidth={1.75} />
+            </button>
+          )}
 
-        {query && !isListening && (
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={handleVoiceSearch}
+              className={`flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors ${isListening
+                ? "animate-pulse bg-primary-soft text-primary"
+                : "text-black/55 hover:bg-black/5 hover:text-black"
+                }`}
+              aria-label={isListening ? "Stop listening" : "Start voice search"}
+              title={isListening ? "Stop listening" : "Voice search"}
+            >
+              {isListening ? <MicOff size={17} strokeWidth={1.75} /> : <Mic size={17} strokeWidth={1.75} />}
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={handleClear}
-            className="absolute right-20 p-1 text-[var(--primary-hover-color)] hover:text-[var(--primary-hover-color)] transition-colors duration-200"
-            aria-label="Clear search"
+            onClick={() => handleSearch()}
+            disabled={isListening || !query.trim()}
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Search"
           >
-            <X size={16} />
+            <Search size={15} strokeWidth={2} />
           </button>
-        )}
-
-        {speechSupported && (
-          <button
-            type="button"
-            onClick={handleVoiceSearch}
-            className={`absolute right-10 p-2 rounded-full transition-all duration-200 ${isListening
-              ? "text-red-600 bg-red-50 animate-pulse"
-              : "text-gray-400 hover:text-[var(--primary-hover-color)] hover:bg-gray-100"
-              }`}
-            aria-label={isListening ? "Stop listening" : "Start voice search"}
-            title={isListening ? "Stop listening" : "Voice search"}
-          >
-            {isListening ? <MicOff size={18} /> : <Mic size={18} />}
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => handleSearch()}
-          disabled={isListening || !query.trim()}
-          className="absolute right-2 p-1 text-white bg-[var(--primary-hover-color)] rounded-full hover:bg-[var(--primary-hover-color)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--primary-hover-color)] focus:ring-offset-2"
-          aria-label="Search"
-        >
-          <Search size={16} />
-        </button>
+        </div>
       </div>
 
       {/* Dropdown Suggestions */}
@@ -413,4 +414,4 @@ const ItemSearch = () => {
   );
 };
 
-export default ItemSearch;
+export default ItemSearch;

@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import fallbackImage from '../../../../assets/icons/fallback.jpg';
-import UpdateMobileModal from '../../../../components/layouts/UpdateMobileModal';
+import { useMobileGate } from '../../../auth/hooks/useMobileGate';
 import { formatCurrency } from '../../../../utils/index.js';
 
 import "animate.css";
@@ -20,7 +20,7 @@ const ProductCard = ({ item }) => {
     const cartProducts = cartItems?.data?.products || [];
     const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
     const [isAnimating, setIsAnimating] = useState(false);
-    const mobileNumber = useSelector((state) => state.user.user?.contactNumber) || null;
+    const ensureMobile = useMobileGate();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -28,7 +28,6 @@ const ProductCard = ({ item }) => {
     const [cartAnimation, setCartAnimation] = useState(false);
     const [isTouchDevice, setIsTouchDevice] = useState(false);
     const [loadingState, setLoadingState] = useState(true);
-    const [modalOpen, setModalOpen] = useState(false);
     const [hover, setHover] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -119,7 +118,7 @@ const ProductCard = ({ item }) => {
         }
     };
 
-    const addItemToCart = (e) => {
+    const addItemToCart = async (e) => {
         e.preventDefault();
         e.stopPropagation();
 
@@ -129,10 +128,7 @@ const ProductCard = ({ item }) => {
             return;
         }
 
-        if (!mobileNumber) {
-            setModalOpen(true);
-            return;
-        }
+        if (!(await ensureMobile())) return;
 
         addToCartHandler(item);
         setCartAnimation(true);
@@ -194,8 +190,6 @@ const ProductCard = ({ item }) => {
 
     return (
         <>
-            <UpdateMobileModal open={modalOpen} onClose={() => setModalOpen(false)} />
-
             <div className="w-full max-w-[400px] mx-auto group/card">
 
 
@@ -537,4 +531,4 @@ const ProductCard = ({ item }) => {
     );
 };
 
-export default ProductCard;
+export default ProductCard;

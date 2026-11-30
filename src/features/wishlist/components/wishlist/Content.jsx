@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { useSelector } from "react-redux";
 import { useFavorites } from "../../hooks/favorites/useFavoritesQuery";
 import { useCart } from "../../../cart/hooks/cart/useCartQuery";
-import UpdateMobileModal from "../../../../components/layouts/UpdateMobileModal";
 import { getProductImages } from "../../../../utils/getProductImages";
 import { formatCurrency, formatNumber, formatWeight } from "../../../../utils/index.js";
 import fallbackImage from "../../../../assets/icons/silverIcon.png";
@@ -63,8 +61,6 @@ function WishlistItem({ item, inCart, onRemove, onMove }) {
 export default function Wishlist() {
   const { favorites, isLoading, error, removeFavorite } = useFavorites();
   const { cartItems, addToCartHandler } = useCart();
-  const mobileNumber = useSelector((state) => state.user.user?.contactNumber);
-  const [showMobileModal, setShowMobileModal] = useState(false);
   const cartKeys = new Set((cartItems?.data?.products ?? []).map((item) => String(item.TAGKEY)));
 
   function remove(tagKey) {
@@ -72,10 +68,6 @@ export default function Wishlist() {
   }
 
   async function move(item) {
-    if (!mobileNumber) {
-      setShowMobileModal(true);
-      return;
-    }
     await addToCartHandler(item, () => removeFavorite(item.TAGKEY));
   }
 
@@ -120,7 +112,6 @@ export default function Wishlist() {
           </div>
         )}
       </div>
-      {showMobileModal && <UpdateMobileModal open onClose={() => setShowMobileModal(false)} />}
     </section>
   );
 }

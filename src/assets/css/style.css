@@ -1,39 +1,17 @@
 /*-------------- Fonts ----------------*/
-@font-face {
-    font-family: 'Dancing Script';
-    src: url('../fonts/dancing-script/dancing.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Lato';
-    src: url('../fonts/lato/lato.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Lato';
-    src: url('../fonts/lato/lato-700.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
+/* Poppins is loaded in src/index.css (@fontsource/poppins). */
 
 /*-------------- Root Variables ----------------*/
 :root {
     color-scheme: only light;
     accent-color: var(--brand-primary);
-    --primary-font: 'Lato', sans-serif;
-    --secondary-font: 'Lato', sans-serif;
-    --title-font: 'Lato', sans-serif;
+    --primary-font: 'Poppins', sans-serif;
+    --secondary-font: 'Poppins', sans-serif;
+    --title-font: 'Poppins', sans-serif;
 
     --primary-color: #ffffff;
-    --primary-text-color: var(--orange-950);
-    --secondary-text-color: var(--brand-hover);
+    --primary-text-color: #000000;
+    --secondary-text-color: #000000;
 
     --primary-hover-color: var(--brand-primary);
     --primary-card-color: var(--orange-50);
@@ -44,8 +22,8 @@
             var(--orange-200));
 
     --white-color: #ffffff;
-    --black-color: #101010;
-    --grey-color: #9a3412;
+    --black-color: #000000;
+    --grey-color: #737373;
 
     --header-height: 80px;
     --mobile-header-height: 60px;
@@ -53,29 +31,29 @@
     --green-color: #024908;
     --gold-color: #e6d710;
 
-    --orange-50: #fff7ed;
-    --orange-100: #ffedd5;
-    --orange-200: #fed7aa;
-    --orange-300: #fdba74;
-    --orange-400: #fb923c;
-    --orange-500: #f97316;
-    --orange-600: #ea580c;
-    --orange-700: #c2410c;
-    --orange-800: #9a3412;
-    --orange-900: #7c2d12;
-    --orange-950: #431407;
+    --orange-50: #fbf5f1;
+    --orange-100: #f5e8df;
+    --orange-200: #ebd0bf;
+    --orange-300: #ddb091;
+    --orange-400: #d59a76;
+    --orange-500: #F16136;
+    --orange-600: #F16136;
+    --orange-700: #9a5b3c;
+    --orange-800: #7c4932;
+    --orange-900: #5f382a;
+    --orange-950: #3a2118;
 
-    --brand-primary: var(--orange-700);
-    --brand-hover: var(--orange-800);
-    --brand-focus: var(--orange-600);
+    --brand-primary: #F16136;
+    --brand-hover: #F16136;
+    --brand-focus: #F16136;
     --brand-border: var(--orange-200);
     --primary-theme-color: var(--brand-primary);
-    --orange-color: var(--orange-600);
+    --orange-color: var(--brand-primary);
     --focus-outline: 2px solid var(--brand-focus);
 
-    --shadow-sm: 0 0.125rem 0.25rem rgba(249, 115, 22, 0.075);
-    --shadow-md: 0 0.5rem 1rem rgba(249, 115, 22, 0.15);
-    --shadow-lg: 0 1rem 3rem rgba(249, 115, 22, 0.175);
+    --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.10);
+    --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.14);
 
     --transition: all 0.3s ease;
     --transition-fast: all 0.15s ease;
@@ -108,19 +86,46 @@ body {
 }
 
 /*-------------- Typography ----------------*/
-h1, h2, h3, h4, h5, h6,
-h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+h1 a,
+h2 a,
+h3 a,
+h4 a,
+h5 a,
+h6 a {
     font-family: var(--title-font);
     font-weight: 400;
     color: var(--primary-text-color);
 }
 
-h1 { font-size: 48px; }
-h2 { font-size: 36px; }
-h3 { font-size: 28px; }
-h4 { font-size: 22px; }
-h5 { font-size: 18px; }
-h6 { font-size: 16px; }
+h1 {
+    font-size: 48px;
+}
+
+h2 {
+    font-size: 36px;
+}
+
+h3 {
+    font-size: 28px;
+}
+
+h4 {
+    font-size: 22px;
+}
+
+h5 {
+    font-size: 18px;
+}
+
+h6 {
+    font-size: 16px;
+}
 
 p {
     margin: 0;
@@ -227,7 +232,15 @@ textarea {
 
 /*-------------- Responsive ----------------*/
 @media (max-width: 767px) {
-    h1 { font-size: 36px; }
-    h2 { font-size: 26px; }
-    h3 { font-size: 22px; }
+    h1 {
+        font-size: 36px;
+    }
+
+    h2 {
+        font-size: 26px;
+    }
+
+    h3 {
+        font-size: 22px;
+    }
 }

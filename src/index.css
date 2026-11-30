@@ -1,10 +1,127 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ------------------------------------------------------------------
+   Fonts: Poppins is the only text font on the site.
+   Weights: 100 thin, 300 light, 400 regular, 500 medium, 600 semibold, 700 bold
+------------------------------------------------------------------- */
+@import "@fontsource/poppins/100.css";
+@import "@fontsource/poppins/300.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+/* ------------------------------------------------------------------
+   Tailwind 4 (compiled by @tailwindcss/vite, replaces the CDN script).
+   Utilities are imported WITHOUT a cascade layer on purpose: the legacy
+   style.css and Bootstrap rules are unlayered, and layered utilities
+   would always lose to them. Unlayered utilities keep the same
+   behaviour the old CDN build had (class beats element selector).
+------------------------------------------------------------------- */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" important;
+
+/* ------------------------------------------------------------------
+   Design tokens. Use these (bg-primary, text-foreground, border-border,
+   ring-ring, text-destructive ...) instead of raw hex values.
+   - Brand: #F16136
+   - Text: black (#000) on light, white (#fff) on brand/dark
+   - Greys are for borders, dividers and disabled states only
+   - Red / green only for error and success states
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+
+  --color-primary: #F16136;
+  --color-primary-hover: #F16136;
+  --color-primary-active: #9a5b3c;
+  --color-primary-soft: #f5e8df;
+  --color-primary-subtle: #fbf5f1;
+  --color-primary-foreground: #ffffff;
+
+  --color-surface: #ffffff;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #000000;
+  --color-border: #e5e5e5;
+  --color-input: #d4d4d4;
+  --color-ring: #F16136;
+
+  --color-destructive: #dc2626;
+  --color-destructive-soft: #fef2f2;
+  --color-success: #16a34a;
+  --color-success-soft: #f0fdf4;
+
+  /* Remap Tailwind's orange scale to the brand so existing orange-* classes
+     follow #F16136 instead of Tailwind orange (#f97316). */
+  --color-orange-50: #fbf5f1;
+  --color-orange-100: #f5e8df;
+  --color-orange-200: #ebd0bf;
+  --color-orange-300: #ddb091;
+  --color-orange-400: #d59a76;
+  --color-orange-500: #F16136;
+  --color-orange-600: #F16136;
+  --color-orange-700: #9a5b3c;
+  --color-orange-800: #7c4932;
+  --color-orange-900: #5f382a;
+  --color-orange-950: #3a2118;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+
+  --shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-popover: 0 10px 30px -10px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.06);
+
+  --animate-ui-spin: spin 0.8s linear infinite;
+  --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+  --animate-shine: shine 3.2s ease-in-out infinite;
+}
+
+/* Light sweep for metallic badges (see components/ui/default-badge.jsx). */
+@keyframes shine {
+  0%, 55% { transform: translateX(-160%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@keyframes caret-blink {
+
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Tailwind 3 (the old CDN) defaulted borders to gray-200; Tailwind 4
+   uses currentColor. Keep the old default so existing markup looks the same. */
+@layer base {
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+}
 
 
-html, body {
-  scroll-behavior: smooth !important; 
+html,
+body {
+  scroll-behavior: smooth !important;
   overflow-x: hidden;
 }
 
@@ -14,7 +131,8 @@ html, body {
   height: auto;
 }
 
-section, div {
+section,
+div {
   transition: transform 0.6s ease-out, opacity 0.6s ease-out;
 }
 
@@ -53,3 +171,33 @@ section, div {
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #999;
 }
+
+/* react-day-picker themed to the brand (used by components/ui/date-picker) */
+.bmg-calendar {
+  --rdp-accent-color: #F16136;
+  --rdp-accent-background-color: #f5e8df;
+  --rdp-today-color: #F16136;
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  font-family: var(--font-sans);
+  color: #000;
+}
+
+.bmg-calendar .rdp-caption_label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.bmg-calendar .rdp-weekday {
+  font-weight: 500;
+  font-size: 0.75rem;
+  opacity: 1;
+}
+
+.bmg-calendar .rdp-selected .rdp-day_button {
+  background: #F16136;
+  color: #fff;
+  border-color: #F16136;
+}

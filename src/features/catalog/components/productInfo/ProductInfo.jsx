@@ -42,7 +42,7 @@ import PriceBreakup from "./PriceBreakUp";
 import Shoprelated from "../../../../components/layouts/Shoprelated";
 import Breadcrumb from "../../../../components/layouts/Breadcrumb";
 import JewelleryBrandAssurance from "../../../../components/layouts/JewelleryBrandAssurance";
-import UpdateMobileModal from "../../../../components/layouts/UpdateMobileModal";
+import { useMobileGate } from "../../../auth/hooks/useMobileGate";
 import { useSelector } from "react-redux";
 import { ShareButtons } from "../../../../components/share/Share";
 import SmartButton from "../../../../components/ui/SmartButton";
@@ -1602,15 +1602,12 @@ const ProductInfo = ({
       (state) => state.user.isAuthenticated
     ) || Authenticated;
 
-  const mobileNumber = useSelector(
-    (state) => state.user.user?.contactNumber
-  );
+  const ensureMobile = useMobileGate();
 
   const navigate = useNavigate();
 
   const [animateHeart, setAnimateHeart] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const [showPriceBreakup, setShowPriceBreakup] = useState(true);
 
   const shareRef = useRef();
@@ -1794,7 +1791,7 @@ const ProductInfo = ({
      ADD TO CART
   ========================================================= */
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
 
     e.preventDefault();
     e.stopPropagation();
@@ -1812,12 +1809,7 @@ const ProductInfo = ({
     }
 
 
-    if (!mobileNumber) {
-
-      setModalOpen(true);
-
-      return;
-    }
+    if (!(await ensureMobile())) return;
 
 
   
@@ -1860,7 +1852,7 @@ const ProductInfo = ({
      BUY NOW
   ========================================================= */
 
-  const handleBuyNow = (e) => {
+  const handleBuyNow = async (e) => {
 
     e.preventDefault();
     e.stopPropagation();
@@ -1876,12 +1868,7 @@ const ProductInfo = ({
     }
 
 
-    if (!mobileNumber) {
-
-      setModalOpen(true);
-
-      return;
-    }
+    if (!(await ensureMobile())) return;
 
 
     /* -----------------------------------------------
@@ -2268,7 +2255,6 @@ const ProductInfo = ({
 
   return (
     <div className="bg-[var(--orange-50)] px-3 py-5 sm:px-6 sm:py-8">
-      <UpdateMobileModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
       <div className="mx-auto max-w-7xl space-y-5">
         <Breadcrumb />

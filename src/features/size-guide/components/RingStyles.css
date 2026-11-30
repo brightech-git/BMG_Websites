@@ -3,27 +3,11 @@
    ======================= */
 
 :root {
-  --primary-font: 'Gloock', serif;
-  --secondary-font: 'Lato', sans-serif;
-  --title-font: 'Dancing Script';
-  --primary-color: #f6f5f0;
-  --primary-text-color: #041f60;
-  --primary-card-color: #f1efe9;
-  --primary-hover-color: #cd865c;
-  --secondary-card-color: rgb(238, 246, 247);
   --feature-bg-color: #ece6d3;
   --cat-bg-color: #f2e7e9;
   --main-cat-bg-color: #eef7ee;
-  --white-color: #ffffff;
-  --header-height: 80px;
-  --mobile-header-height: 60px;
-  --green-color: #024908;
-  --grey-color: #A9A9A9;
-  --black-color: #101010;
-  --gold-color: #e6d710;
   --gradient-text: linear-gradient(90deg, #31063a, #ff2b59);
   --shadow-color: rgba(0, 0, 0, 0.1);
-  --focus-outline: var(--primary-hover-color);
   --overlay-blur: blur(2px);
   --gradient-border: linear-gradient(145deg, var(--primary-hover-color), var(--gold-color));
   --text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);

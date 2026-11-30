@@ -60,7 +60,7 @@
 body {
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: "Lato", sans-serif;
+    font-family: var(--primary-font);
     line-height: 1.5;
 }
 

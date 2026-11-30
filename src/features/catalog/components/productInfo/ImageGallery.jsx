@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Pause, Play } from "lucide-react";
 import ProductMediaViewer from "./ProductMediaViewer";
+import { ShineBadge } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
-const galleryControl = "grid h-11 w-11 place-items-center rounded-xl border border-orange-200 bg-white text-[var(--brand-hover)] shadow-sm hover:bg-orange-100";
+const galleryControl = "grid size-10 cursor-pointer place-items-center rounded-full border border-black/[0.06] bg-white/95 text-black shadow-sm backdrop-blur transition-colors hover:bg-primary hover:text-white";
 
 function MediaThumbnails({ media, active, onSelect }) {
     const selected = useRef(null);
@@ -21,7 +23,7 @@ function MediaThumbnails({ media, active, onSelect }) {
     }, [active]);
 
     return (
-        <div aria-label="Product media thumbnails" className="relative flex gap-2 overflow-x-auto p-2">
+        <div aria-label="Product media thumbnails" className="thin-scrollbar relative flex gap-2 overflow-x-auto scroll-smooth p-1">
             {media.map(({ src, type }, index) => (
                 <button
                     key={`${type}-${src}-${index}`}
@@ -30,9 +32,10 @@ function MediaThumbnails({ media, active, onSelect }) {
                     aria-label={`Show ${type} ${index + 1} of ${media.length}`}
                     aria-pressed={index === active}
                     onClick={() => onSelect(index)}
-                    className={`grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border-2 bg-white text-[var(--brand-hover)] sm:h-16 sm:w-16 ${
-                        index === active ? "border-[var(--brand-primary)]" : "border-orange-100"
-                    }`}
+                    className={cn(
+                        "grid size-14 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 bg-white text-black transition-[border-color,opacity] sm:size-16 lg:size-[4.5rem]",
+                        index === active ? "border-primary" : "border-transparent opacity-80 hover:opacity-100"
+                    )}
                 >
                     {type === "image" ? (
                         <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -45,7 +48,7 @@ function MediaThumbnails({ media, active, onSelect }) {
     );
 }
 
-export default function ImageGallery({ images = [], videos = [], badges = {}, label = "Product image" }) {
+export default function ImageGallery({ images = [], videos = [], badges = {}, label = "Product image", actions = null }) {
     const [index, setIndex] = useState(0);
     const [viewerOpen, setViewerOpen] = useState(false);
     const [playing, setPlaying] = useState(false);
@@ -66,11 +69,11 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
 
     if (!current) return null;
 
-    const badgeLabels = [
-        badges.NewArrival && "New arrival",
-        badges.Top_Trending && "Trending",
-        badges.BestDesign && "Best design",
-        badges.discountPercentage > 0 && `${badges.discountPercentage}% off`,
+    const badgeList = [
+        badges.NewArrival && { label: "New arrival", tone: "green" },
+        badges.Top_Trending && { label: "Trending", tone: "green" },
+        badges.BestDesign && { label: "Best design", tone: "green" },
+        badges.discountPercentage > 0 && { label: `${Math.round(badges.discountPercentage)}% off`, tone: "brand" },
     ].filter(Boolean);
 
     function previous() {
@@ -107,8 +110,8 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
     }
 
     return (
-        <div className="w-full min-w-0 bg-orange-50">
-            <div className="relative aspect-square overflow-hidden bg-white">
+        <div className="w-full min-w-0">
+            <div className="group/gallery relative aspect-square overflow-hidden rounded-2xl bg-black/[0.03]">
                 {current.type === "image" ? (
                     <button
                         type="button"
@@ -139,26 +142,28 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                     />
                 )}
 
-                {badgeLabels.length > 0 && (
-                    <ul className="pointer-events-none absolute left-2 top-2 m-0 flex list-none flex-wrap gap-1 p-0 pr-14 sm:left-3 sm:top-3">
-                        {badgeLabels.map((badge) => (
-                            <li key={badge} className="rounded-full border border-orange-100 bg-orange-50 px-2 py-1 text-xs font-bold text-[var(--brand-hover)]">
-                                {badge}
-                            </li>
+                {badgeList.length > 0 && (
+                    <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
+                        {badgeList.map(({ label: text, tone }) => (
+                            <ShineBadge key={text} tone={tone}>{text}</ShineBadge>
                         ))}
-                    </ul>
+                    </div>
                 )}
 
-                <button
-                    ref={expandButton}
-                    type="button"
-                    aria-label="Open full-screen gallery"
-                    aria-haspopup="dialog"
-                    onClick={openViewer}
-                    className={`${galleryControl} absolute right-2 top-2 sm:right-3 sm:top-3`}
-                >
-                    <Maximize2 size={18} aria-hidden="true" />
-                </button>
+                {/* Wishlist, share and full-screen, stacked on the right like a jeweller's tray */}
+                <div className="absolute top-3 right-3 flex flex-col gap-2">
+                    {actions}
+                    <button
+                        ref={expandButton}
+                        type="button"
+                        aria-label="Open full-screen gallery"
+                        aria-haspopup="dialog"
+                        onClick={openViewer}
+                        className={galleryControl}
+                    >
+                        <Maximize2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                </div>
 
                 {media.length > 1 && (
                     <>
@@ -166,44 +171,56 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                             type="button"
                             aria-label="Previous media"
                             onClick={previous}
-                            className={`${galleryControl} absolute left-2 top-1/2 -translate-y-1/2`}
+                            className={`${galleryControl} absolute top-1/2 left-3 -translate-y-1/2 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100`}
                         >
-                            <ChevronLeft size={21} aria-hidden="true" />
+                            <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                             type="button"
                             aria-label="Next media"
                             onClick={next}
-                            className={`${galleryControl} absolute right-2 top-1/2 -translate-y-1/2`}
+                            className={`${galleryControl} absolute top-1/2 right-3 -translate-y-1/2 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100`}
                         >
-                            <ChevronRight size={21} aria-hidden="true" />
+                            <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
+
+                        {/* Position dots */}
+                        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5" aria-hidden="true">
+                            {media.map((item, dot) => (
+                                <span
+                                    key={`${item.src}-${dot}`}
+                                    className={cn(
+                                        "h-1.5 rounded-full transition-all duration-300",
+                                        dot === active ? "w-5 bg-black" : "w-1.5 bg-black/25"
+                                    )}
+                                />
+                            ))}
+                        </div>
+
+                        {current.type === "image" && (
+                            <button
+                                type="button"
+                                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+                                onClick={() => setPlaying((value) => !value)}
+                                className={`${galleryControl} absolute right-3 bottom-3 size-9`}
+                            >
+                                {playing ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
+                            </button>
+                        )}
                     </>
                 )}
             </div>
 
             {media.length > 1 && (
-                <div className="flex items-center gap-1 pr-2">
-                    <div className="min-w-0 flex-1">
-                        <MediaThumbnails
-                            media={media}
-                            active={active}
-                            onSelect={(nextIndex) => {
-                                setPlaying(false);
-                                setIndex(nextIndex);
-                            }}
-                        />
-                    </div>
-                    {current.type === "image" && (
-                        <button
-                            type="button"
-                            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                            onClick={() => setPlaying((value) => !value)}
-                            className={galleryControl + " shrink-0"}
-                        >
-                            {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                        </button>
-                    )}
+                <div className="mt-3">
+                    <MediaThumbnails
+                        media={media}
+                        active={active}
+                        onSelect={(nextIndex) => {
+                            setPlaying(false);
+                            setIndex(nextIndex);
+                        }}
+                    />
                 </div>
             )}
 

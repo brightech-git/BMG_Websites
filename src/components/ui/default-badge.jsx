@@ -69,3 +69,31 @@ export function VerifiedBadge({ label = "Verified", className }) {
     </span>
   );
 }
+
+// Brand finish: same enamel look as `green`, built from the primary token.
+const brand =
+  "border border-[color-mix(in_srgb,var(--color-primary)_70%,black)] " +
+  "bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-primary)_65%,white)_0%,var(--color-primary)_45%,color-mix(in_srgb,var(--color-primary)_78%,black)_100%)] text-white " +
+  "shadow-[inset_0_1px_0_rgb(255_255_255/0.5),inset_0_-1px_0_rgb(0_0_0/0.2),0_3px_8px_-3px_color-mix(in_srgb,var(--color-primary)_80%,black)] " +
+  "[text-shadow:0_1px_0_rgb(0_0_0/0.25)]";
+
+/**
+ * Small shiny pill for product tags such as "Combo" or "45% off".
+ *   <ShineBadge tone="green" icon={Layers}>Combo</ShineBadge>
+ *   <ShineBadge tone="brand">45% off</ShineBadge>
+ */
+export function ShineBadge({ tone = "green", icon: Icon, children, className }) {
+  return (
+    <span
+      className={cn(
+        "relative inline-flex h-6 items-center gap-1 overflow-hidden rounded-full px-2.5 text-[0.6875rem] font-semibold tracking-[0.06em] uppercase",
+        tone === "brand" ? brand : green,
+        className
+      )}
+    >
+      {Icon && <Icon className="size-3" strokeWidth={2.25} aria-hidden="true" />}
+      {children}
+      <Shine />
+    </span>
+  );
+}

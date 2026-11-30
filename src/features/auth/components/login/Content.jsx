@@ -83,7 +83,7 @@ const LoginContent = () => {
 
     return (
         <AuthShell
-            image={loginImage}
+           // image={loginImage}
             headline={<>Jewellery that stays<br />with you for life.</>}
             subline="Sign in to track your orders, save favourites and check out faster."
             title="Welcome back"
@@ -121,14 +121,14 @@ const LoginContent = () => {
                     />
                     <Link
                         to="/forgot-password"
-                        className="justify-self-end text-xs font-medium text-black underline-offset-4 hover:text-primary hover:underline"
+                        className="justify-self-end text-xs font-medium text-black underline-offset-3 hover:text-primary hover:underline"
                     >
                         Forgot password?
                     </Link>
                 </motion.div>
 
                 <motion.div variants={fadeUp} custom={3}>
-                    <Button type="submit" size="lg" block loading={isSubmitting} className="group">
+                    <Button type="submit" size="sm" block loading={isSubmitting} className="group">
                         {isSubmitting ? "Signing in" : "Sign in"}
                         {!isSubmitting && <ArrowRight className="transition-transform group-hover:translate-x-0.5" />}
                     </Button>

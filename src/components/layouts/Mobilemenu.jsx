@@ -58,24 +58,20 @@ const MenuAccordion = ({ items, go, depth = 0 }) => {
                 return (
                     <div
                         key={item.id}
-                        className={depth > 0
-                            ? "rounded-lg overflow-hidden bg-stone-50 border border-stone-100"
-                            : "rounded-lg overflow-hidden border border-gray-100"}
+                        // className={depth > 0
+                        //     ? "rounded-lg overflow-hidden bg-stone-50 border border-stone-100"
+                        //     : "rounded-lg overflow-hidden border border-gray-100"}
                     >
                         <motion.button
                             onClick={() => hasChildren ? setOpenIdx(isOpen ? null : idx) : go(buildLink(item.link))}
-                            className={`flex items-center justify-between w-full px-4 py-3 transition-all duration-200 ${
-                                depth > 0
-                                    ? "bg-transparent hover:text-amber-700"
-                                    : "bg-gradient-to-r from-gray-50 to-white hover:from-amber-50 hover:to-orange-50"
-                            }`}
+                            className={`flex items-center justify-between w-full px-4 py-3 transition-all duration-200 `}
                             whileTap={{ scale: 0.98 }}
                         >
-                            <span className={`font-semibold text-[14px] ${depth > 0 ? "text-stone-600" : "text-gray-700"}`}>
+                            <span className={` text-xs ${depth > 0 ? "text-stone-600" : "text-gray-700"}`}>
                                 {item.label}
                             </span>
                             <div className="flex items-center gap-2">
-                                {hasChildren && (
+                                {/* {hasChildren && (
                                     <motion.span
                                         className="text-[11px] text-amber-600 font-medium px-1"
                                         whileTap={{ scale: 0.9 }}
@@ -83,7 +79,7 @@ const MenuAccordion = ({ items, go, depth = 0 }) => {
                                     >
                                         All
                                     </motion.span>
-                                )}
+                                )} */}
                                 {hasChildren && (
                                     <motion.div
                                         animate={{ rotate: isOpen ? 180 : 0 }}
@@ -183,7 +179,7 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                             className="p-1"
                         >
                             <Link to="/" onClick={handleClose} className="flex items-center flex-shrink-0">
-                                <img src={Logo} alt="BMG Jewellers" className="w-24 h-auto" />
+                                <img src={Logo} alt="BMG Jewellers" className="w-20 h-auto" />
                             </Link>
                         </motion.div>
                         <motion.button
@@ -193,7 +189,7 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                             className="store-header-action"
                             aria-label="Close menu"
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </motion.button>
                     </div>
                 </div>
@@ -229,15 +225,15 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                                             variants={itemVariants}
                                             className={`relative rounded-xl overflow-hidden ${isHeaderOpen ? 'bg-gradient-to-r from-orange-50 to-orange-100' : 'hover:bg-gray-50'}`}
                                         >
-                                            <div className="px-4 py-3">
+                                            <div className="px-2 py-1.5">
                                                 <motion.button
                                                     onClick={() => hasDropdown ? toggleHeader(hIdx) : go(buildLink(header.link))}
                                                     className="flex items-center justify-between w-full group"
                                                     whileTap={{ scale: 0.98 }}
                                                 >
-                                                    <div className="flex items-center gap-3">
-                                                        <Grid2X2 size={20} className="text-purple-600" />
-                                                        <span className="font-semibold text-gray-800 group-hover:text-[var(--primary-hover-color)]">
+                                                    <div className="flex items-center gap-1.5">
+                                                        {/* <Grid2X2 size={18} className="text-purple-600" /> */}
+                                                        <span className="text-gray-800 group-hover:text-[var(--primary-hover-color)]">
                                                             {header.label}
                                                         </span>
                                                     </div>
@@ -247,7 +243,7 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                                                             transition={{ duration: 0.2 }}
                                                             className="text-gray-400"
                                                         >
-                                                            <ChevronDown size={18} />
+                                                            <ChevronDown size={16} />
                                                         </motion.div>
                                                     )}
                                                 </motion.button>
@@ -259,7 +255,7 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                                                     <motion.div
                                                         variants={collapseVariants}
                                                         initial="hidden" animate="visible" exit="exit"
-                                                        className="px-2 pb-3 overflow-hidden"
+                                                        className="px-2 pb-1.5 overflow-hidden"
                                                     >
                                                         <MenuAccordion items={header.subLayers} go={go} />
                                                     </motion.div>
@@ -276,15 +272,15 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                                         variants={itemVariants}
                                         className="relative rounded-xl overflow-hidden hover:bg-gray-50"
                                     >
-                                        <div className="px-4 py-3">
+                                        <div className="px-2 py-1.5">
                                             <motion.div whileHover={{ x: 5 }} whileTap={{ scale: 0.98 }}>
                                                 <Link
                                                     to={item.link}
                                                     onClick={handleClose}
                                                     className="flex items-center gap-3 w-full group"
                                                 >
-                                                    <span className={item.color}>{item.icon}</span>
-                                                    <span className="font-semibold text-gray-800 group-hover:text-[var(--primary-hover-color)]">
+                                                    {/* <span className={item.color}>{item.icon}</span> */}
+                                                    <span className="font text-gray-800 group-hover:text-[var(--primary-hover-color)]">
                                                         {item.linkText}
                                                     </span>
                                                 </Link>
@@ -296,7 +292,7 @@ const MobileMenu = ({ onClose, onLogout, wishlistCount, cartCount, ratesData, he
                         </ul>
   {onLogout && (
                             <button type="button" onClick={onLogout}
-                                className="flex items-center gap-3 ml-2 px-2 py-2 text-orange-800 font-semibold">
+                                className="flex items-center gap-3  px-2 py-2 text-red-500 font-semibold">
                                 <LogOut size={19} aria-hidden="true" /> Log out
                             </button>
                         )}

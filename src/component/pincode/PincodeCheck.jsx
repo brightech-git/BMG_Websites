@@ -120,22 +120,22 @@ function PincodeChecker() {
             <div className="flex flex-col font-sans animate__animated animate__fadeIn">
              
 
-                <div className="flex items-center justify-between p-2 rounded-md border border-gray-200 bg-gray-50">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(100deg,color-mix(in_srgb,var(--color-primary)_10%,white),color-mix(in_srgb,var(--color-success)_10%,white))] px-4 py-3">
                     <div>
-                        <div className="text-sm text-gray-600">Deliver to {currentPincode}</div>
+                        <div className="text-[0.9375rem] font-medium text-black">Delivery to {currentPincode}</div>
                         {isServiceable ? (
-                            <div className="text-green-600 font-medium mt-1">
+                            <div className="mt-0.5 text-xs font-semibold text-success">
                                 ✓ Available for shipping
                             </div>
                         ) : (
-                            <div className="text-red-600 font-medium mt-1">
+                            <div className="mt-0.5 text-xs font-semibold text-destructive">
                                 Not available for shipping
                             </div>
                         )}
                     </div>
                     <button
                         onClick={handleUpdateClick}
-                        className="px-3 py-1 text-sm bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-md transition-colors"
+                        className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-white"
                     >
                         Change
                     </button>
@@ -147,22 +147,23 @@ function PincodeChecker() {
     // Render the pincode input form (for new users or when updating)
     return (
         <div className="flex flex-col">
-            <label className="mb-2 font-semibold text-gray-700 animate__animated animate__fadeIn">
+            <label className="mb-2 text-sm font-medium text-black">
                 {currentPincode ? "Update Your Delivery Pincode" : "Check Availability of Your Pincode"}
             </label>
 
-            <div className="flex mb-2">
+            <div className="mb-2 flex overflow-hidden rounded-control border border-black/15 bg-white focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/25">
                 <input
                     type="text"
                     value={pincode}
                     onChange={handleChange}
                     placeholder="Enter 6-digit pincode"
-                    className={`flex-1 px-2 py-2 h-10 rounded-l-md bg-[var(--primary-color)] text-[var(--primary-text-color)] border border-gray-300 animate__animated animate__fadeInLeft ${pincode.length !== 6 && statusMessage ? 'animate__headShake' : ''}`}
+                    inputMode="numeric"
+                    className={`h-11 min-w-0 flex-1 border-0 bg-transparent px-3.5 text-sm text-black outline-none placeholder:font-light placeholder:text-black/40 ${pincode.length !== 6 && statusMessage ? 'animate__animated animate__headShake' : ''}`}
                 />
                 <button
                     onClick={handleCheck}
                     disabled={loading}
-                    className={`px-4 py-2 rounded-r-md bg-[var(--primary-hover-color)] hover:bg-[var(--primary-hover-color)] text-white disabled:opacity-50 disabled:cursor-not-allowed animate__animated animate__fadeInRight ${loading ? 'animate__pulse' : ''}`}
+                    className="m-1 cursor-pointer rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {loading ? "Checking..." : "Check"}
                 </button>
@@ -172,14 +173,14 @@ function PincodeChecker() {
                 <div className="flex gap-2 mb-3">
                     <button
                         onClick={handleCancelUpdate}
-                        className="px-4 py-2 text-sm bg-gray-200 hover:bg-gray-300 rounded-md transition-colors"
+                        className="h-9 cursor-pointer rounded-control border border-black/15 bg-white px-4 text-sm font-medium text-black transition-colors hover:bg-black/5"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleSavePincode}
                         disabled={!data?.status || loading || isChecking}
-                        className="px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-9 cursor-pointer rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Save & Update
                     </button>
@@ -190,11 +191,11 @@ function PincodeChecker() {
             {pincode.length === 6 && statusMessage && (
                 <div
                     key={animationKey}
-                    className={`flex items-center py-2 px-4 rounded-md border ${statusMessage.includes("Available") || statusMessage.includes("saved successfully") ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"
+                    className={`flex items-center rounded-lg px-3 py-2 text-sm ${statusMessage.includes("Available") || statusMessage.includes("saved successfully") ? "bg-success/10" : "bg-destructive-soft"
                         } ${getStatusAnimation()}`}
                 >
                     <span
-                        className={`font-medium ${statusMessage.includes("Available") || statusMessage.includes("saved successfully") ? "text-green-700" : "text-red-700"}`}
+                        className={`font-medium ${statusMessage.includes("Available") || statusMessage.includes("saved successfully") ? "text-success" : "text-destructive"}`}
                     >
                         {statusMessage}
                     </span>
@@ -204,9 +205,9 @@ function PincodeChecker() {
             {pincode.length !== 6 && statusMessage && (
                 <div
                     key={animationKey}
-                    className="flex items-center py-2 px-4 rounded-md border border-yellow-300 bg-yellow-50 animate__animated animate__headShake"
+                    className="flex items-center rounded-lg bg-destructive-soft px-3 py-2 text-sm animate__animated animate__headShake"
                 >
-                    <span className="font-medium text-yellow-700">
+                    <span className="font-medium text-destructive">
                         {statusMessage}
                     </span>
                 </div>
@@ -216,7 +217,7 @@ function PincodeChecker() {
             {data && !currentPincode && !showUpdateForm && data.status && (
                 <button
                     onClick={handleSavePincode}
-                    className="mt-3 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors animate__animated animate__fadeInUp"
+                    className="mt-3 h-10 cursor-pointer rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
                 >
                     ✓ Save this pincode for future
                 </button>
@@ -225,4 +226,4 @@ function PincodeChecker() {
     );
 }
 
-export default PincodeChecker;
+export default PincodeChecker;

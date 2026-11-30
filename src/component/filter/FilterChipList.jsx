@@ -1,19 +1,17 @@
-// components/filters/FilterChipList.jsx
-import { RotateCcw } from 'lucide-react';
-import { FilterChip } from './FilterChip';
+import { FilterChip } from "./FilterChip";
 
 export const FilterChipList = ({ filters, onClearAll, showClearAll = true }) => (
     <div className="flex flex-wrap items-center gap-2">
-        {filters.map((filter, index) => (
-            <FilterChip key={index} {...filter} />
+        {filters.map((filter) => (
+            <FilterChip key={filter.label} {...filter} />
         ))}
         {showClearAll && filters.length > 0 && (
             <button
+                type="button"
                 onClick={onClearAll}
-                className="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded-lg transition-colors text-xs whitespace-nowrap"
+                className="h-8 cursor-pointer rounded-full px-3 text-xs font-semibold text-primary underline-offset-4 transition-colors hover:underline"
             >
-                <RotateCcw size={12} />
-                Clear
+                Clear all
             </button>
         )}
     </div>

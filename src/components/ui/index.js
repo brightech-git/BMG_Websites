@@ -17,4 +17,4 @@ export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 export { Accordion } from "./accordion";
 export { Badge, badgeVariants, Alert, Spinner, Skeleton, EmptyState, Card, CardHeader, CardContent } from "./feedback";
 export { PasswordStrength } from "./password-strength";
-export { DefaultBadge, VerifiedBadge } from "./default-badge";
+export { DefaultBadge, VerifiedBadge, ShineBadge } from "./default-badge";

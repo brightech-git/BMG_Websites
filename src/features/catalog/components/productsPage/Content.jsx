@@ -6,9 +6,10 @@ import { useNotification } from "../../../../context/notification/NotificationCo
 import { formatNumber } from "../../../../utils/index.js";
 import ProductCard from "../productCard/ProductCard";
 import ProductFilterBar from "./ProductFilterBar";
+import { Button } from "@/components/ui";
 
 const PAGE_SIZE = 20;
-const gridClass = "grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4";
+const gridClass = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4";
 
 function LoadingGrid() {
     return (
@@ -17,12 +18,13 @@ function LoadingGrid() {
                 <div
                     key={index}
                     aria-hidden="true"
-                    className="overflow-hidden rounded-xl border border-orange-100 bg-white motion-safe:animate-pulse"
+                    className="overflow-hidden rounded-card border border-black/[0.06] bg-white motion-safe:animate-pulse"
                 >
-                    <div className="aspect-square bg-orange-100" />
+                    <div className="aspect-square bg-primary-subtle" />
                     <div className="space-y-3 p-3">
-                        <div className="h-4 w-3/4 rounded bg-orange-100" />
-                        <div className="h-4 w-1/2 rounded bg-orange-50" />
+                        <div className="h-4 w-3/4 rounded-full bg-primary-subtle" />
+                        <div className="h-4 w-1/2 rounded-full bg-primary-subtle/60" />
+                        <div className="h-9 rounded-control bg-primary-subtle/60" />
                     </div>
                 </div>
             ))}
@@ -33,26 +35,18 @@ function LoadingGrid() {
 function ResultsMessage({ onRetry }) {
     const Icon = onRetry ? AlertCircle : Search;
     return (
-        <div className="rounded-2xl border border-orange-100 bg-white px-4 py-12 text-center">
-            <Icon
-                size={30}
-                className="mx-auto mb-3 text-[var(--brand-primary)]"
-                aria-hidden="true"
-            />
-            <h2 className="mb-2 text-xl font-bold">
+        <div className="rounded-card border border-black/[0.06] bg-white px-4 py-14 text-center">
+            <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-primary-subtle text-primary">
+                <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <h2 className="m-0 text-lg font-semibold text-black">
                 {onRetry ? "Couldn’t load products" : "No products found"}
             </h2>
-            <p className="text-sm !text-stone-600">
-                {onRetry ? "Please try again." : "Try adjusting your filters or search."}
+            <p className="m-0 mt-1 text-sm font-light text-black">
+                {onRetry ? "Please check your connection and try again." : "Try removing a filter or searching for something else."}
             </p>
             {onRetry && (
-                <button
-                    type="button"
-                    onClick={onRetry}
-                    className="mt-4 rounded-xl bg-[var(--brand-primary)] px-5 py-3 font-bold text-white"
-                >
-                    Try again
-                </button>
+                <Button className="mt-5" onClick={onRetry}>Try again</Button>
             )}
         </div>
     );
@@ -115,53 +109,52 @@ export default function Content({ ItemName }) {
         isFetchNextPageError,
     ]);
 
-    return (
-        <section className="min-h-screen bg-[var(--orange-50)] px-3 pb-24 pt-5 sm:px-6 lg:pb-8">
-            <div className="mx-auto max-w-8xl">
-                <div className="mb-5">
-                    <ProductFilterBar
-                        ItemName={ItemName}
-                        totalResults={totalItems}
-                        resultsLoading={isPending}
-                    />
-                </div>
-
-                <div aria-busy={isPending}>
-                    {isPending ? (
-                        <LoadingGrid />
-                    ) : products.length === 0 ? (
-                        <ResultsMessage onRetry={isError ? refetch : undefined} />
-                    ) : (
-                        <>
-                            <p className="mb-3 text-sm !text-stone-600" role="status">
-                                Showing {formatNumber(products.length, 0)} of{" "}
-                                {formatNumber(totalItems, 0)} results
+    const grid = (
+        <div aria-busy={isPending}>
+            {isPending ? (
+                <LoadingGrid />
+            ) : products.length === 0 ? (
+                <ResultsMessage onRetry={isError ? refetch : undefined} />
+            ) : (
+                <>
+                    <div className={gridClass}>
+                        {products.map((item) => (
+                            <ProductCard key={item.TAGKEY} item={item} />
+                        ))}
+                    </div>
+                    {hasNextPage && <div ref={sentinelRef} className="h-px" aria-hidden="true" />}
+                    <div className="mt-8 flex flex-col items-center gap-3">
+                        <p className="m-0 text-xs font-light text-black" role="status">
+                            Showing {formatNumber(products.length, 0)} of {formatNumber(totalItems, 0)}
+                        </p>
+                        <div className="h-1 w-40 overflow-hidden rounded-full bg-black/10" aria-hidden="true">
+                            <div
+                                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                                style={{ width: `${Math.min(100, (products.length / Math.max(totalItems, 1)) * 100)}%` }}
+                            />
+                        </div>
+                        {isFetchingNextPage ? (
+                            <p className="m-0 flex items-center gap-2 text-sm text-black" role="status">
+                                <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+                                Loading more…
                             </p>
-                            <div className={gridClass}>
-                                {products.map((item) => (
-                                    <ProductCard key={item.TAGKEY} item={item} />
-                                ))}
-                            </div>
-                            {hasNextPage && <div ref={sentinelRef} className="h-px" aria-hidden="true" />}
-                            {isFetchingNextPage && (
-                                <p className="mt-5 flex items-center justify-center gap-2 text-sm" role="status">
-                                    <Loader2 className="animate-spin" size={18} aria-hidden="true" />
-                                    Loading more products…
-                                </p>
-                            )}
-                            {hasNextPage && !isFetchingNextPage && (
-                                <button
-                                    type="button"
-                                    disabled={isFetching}
-                                    onClick={() => fetchNextPage({ cancelRefetch: false })}
-                                    className="mx-auto mt-5 block rounded-xl border border-orange-200 bg-white px-4 py-3 font-bold text-[var(--brand-hover)]"
-                                >
-                                    {isFetchNextPageError ? "Retry loading more products" : "Load more products"}
-                                </button>
-                            )}
-                        </>
-                    )}
-                </div>
+                        ) : hasNextPage && (
+                            <Button variant="outline" disabled={isFetching} onClick={() => fetchNextPage({ cancelRefetch: false })}>
+                                {isFetchNextPageError ? "Retry loading more" : "Load more"}
+                            </Button>
+                        )}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+
+    return (
+        <section className="min-h-screen bg-primary-subtle/40 px-3 py-4">
+            <div className="mx-auto max-w-[95rem]">
+                <ProductFilterBar ItemName={ItemName} totalResults={totalItems} resultsLoading={isPending}>
+                    {grid}
+                </ProductFilterBar>
             </div>
         </section>
     );

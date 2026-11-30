@@ -50,18 +50,18 @@ export default function RecentlyViewed() {
       <div className="viewed-shell">
         <div className="viewed-heading">
           <div className="viewed-title">
-            <span className="viewed-icon"><History size={22} aria-hidden="true" /></span>
-            <h2 id={headingId}>Recently viewed</h2>
+            <span className="viewed-icon"><History size={18} aria-hidden="true" /></span>
+            <h5 id={headingId}>Recently viewed</h5>
           </div>
           {hasProducts && (scroll.previous || scroll.next) && (
             <div className="viewed-controls">
               <button type="button" aria-controls={trackId} aria-label="Previous products"
                 disabled={!scroll.previous} onClick={() => page(-1)}>
-                <ChevronLeft size={20} aria-hidden="true" />
+                <ChevronLeft size={16} aria-hidden="true" />
               </button>
               <button type="button" aria-controls={trackId} aria-label="Next products"
                 disabled={!scroll.next} onClick={() => page(1)}>
-                <ChevronRight size={20} aria-hidden="true" />
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
           )}

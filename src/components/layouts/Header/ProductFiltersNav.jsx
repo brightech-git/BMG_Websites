@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -22,36 +23,34 @@ const NavSkeleton = () => (
 );
 
 // Recursive flyout: level 0 drops below its anchor, deeper levels open to the right.
-// `anchorMap`/`anchorKey` are looked up lazily inside an effect so no ref is read during render.
-const DropdownLevel = ({ items, go, level, anchorMap, anchorKey }) => {
-    const [hoveredIdx, setHoveredIdx] = useState(null);
-    const [position, setPosition] = useState({ top: 0, left: 0 });
-    const itemRefs = useRef({});
-    const hoverTimer = useRef(null);
+// The anchor's rect is measured in the hover handler, so the position is known on first paint.
+const MENU_W = 300;
+function menuPosition(rect, level) {
+    if (!rect) return { top: 0, left: 0 };
+    const vw = window.innerWidth;
+    if (level === 0) return { top: rect.bottom, left: Math.max(8, Math.min(rect.left, vw - MENU_W - 12)) };
+    return { top: rect.top, left: rect.right + MENU_W <= vw ? rect.right : Math.max(8, rect.left - MENU_W) };
+}
 
-    useLayoutEffect(() => {
-        const anchorEl = anchorMap.current[anchorKey];
-        if (anchorEl) {
-            const rect = anchorEl.getBoundingClientRect();
-            setPosition(
-                level === 0
-                    ? { top: rect.bottom, left: Math.min(rect.left, window.innerWidth - 312) }
-                    : { top: rect.top, left: rect.right + 300 <= window.innerWidth ? rect.right : Math.max(8, rect.left - 300) }
-            );
-        }
-    }, [anchorMap, anchorKey, level]);
+const DropdownLevel = ({ items, go, level, anchorRect }) => {
+    const [hovered, setHovered] = useState(null); // { idx, rect }
+    const hoverTimer = useRef(null);
+    const position = menuPosition(anchorRect, level);
 
     useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
-    const scheduleHover = (idx) => {
+    const scheduleHover = (idx, el) => {
         clearTimeout(hoverTimer.current);
-        hoverTimer.current = setTimeout(() => setHoveredIdx(idx), 80);
+        hoverTimer.current = setTimeout(() => setHovered({ idx, rect: el.getBoundingClientRect() }), 80);
     };
     const cancelHover = () => clearTimeout(hoverTimer.current);
 
-    return (
+    // Portal to <body>: the sticky header uses a CSS transform, which would make
+    // `position: fixed` relative to the header instead of the viewport.
+    return createPortal(
         <div
-            className="fixed z-[60] thin-scrollbar bg-white rounded-xl border border-orange-100 shadow-lg py-2"
+            data-nav-dropdown=""
+            className="fixed z-[1000] thin-scrollbar bg-white rounded-xl border border-orange-100 shadow-lg py-2"
             style={{
                 minWidth: 240,
                 maxWidth: 300,
@@ -60,18 +59,17 @@ const DropdownLevel = ({ items, go, level, anchorMap, anchorKey }) => {
                 top: `${position.top}px`,
                 left: `${position.left}px`,
             }}
-            onMouseLeave={() => setHoveredIdx(null)}
+            onMouseLeave={() => setHovered(null)}
         >
             {items.map((item, idx) => {
                 const hasChildren = item.subLayers?.length > 0;
-                const isHovered = hoveredIdx === idx;
+                const isHovered = hovered?.idx === idx;
 
                 return (
                     <div
                         key={item.id}
-                        ref={(el) => { itemRefs.current[idx] = el; }}
                         className="relative"
-                        onMouseEnter={() => hasChildren && scheduleHover(idx)}
+                        onMouseEnter={(e) => hasChildren && scheduleHover(idx, e.currentTarget)}
                         onMouseLeave={cancelHover}
                     >
                         <button
@@ -94,35 +92,41 @@ const DropdownLevel = ({ items, go, level, anchorMap, anchorKey }) => {
                                 items={item.subLayers}
                                 go={go}
                                 level={level + 1}
-                                anchorMap={itemRefs}
-                                anchorKey={idx}
+                                anchorRect={hovered.rect}
                             />
                         )}
                     </div>
                 );
             })}
-        </div>
+        </div>,
+        document.body
     );
 };
 
 export const ProductFiltersNav = ({ headers = [], isLoading = false }) => {
     const navigate = useNavigate();
-    const [activeIndex, setActiveIndex] = useState(null);
+    const [active, setActive] = useState(null); // { idx, rect }
+    const activeIndex = active?.idx ?? null;
     const navRef = useRef(null);
-    const headerRefs = useRef({});
 
     useEffect(() => {
         const onOutside = (e) => {
-            if (!navRef.current?.contains(e.target)) {
-                setActiveIndex(null);
+            if (!navRef.current?.contains(e.target) && !e.target.closest?.("[data-nav-dropdown]")) {
+                setActive(null);
             }
         };
+        // Menus are positioned once on open, so close them when the page scrolls.
+        const onScroll = () => setActive(null);
         document.addEventListener("mousedown", onOutside);
-        return () => document.removeEventListener("mousedown", onOutside);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            document.removeEventListener("mousedown", onOutside);
+            window.removeEventListener("scroll", onScroll);
+        };
     }, []);
 
     const go = (path) => {
-        setActiveIndex(null);
+        setActive(null);
         navigate(path);
     };
 
@@ -137,10 +141,9 @@ export const ProductFiltersNav = ({ headers = [], isLoading = false }) => {
                 return (
                     <div
                         key={header.id}
-                        ref={(el) => { headerRefs.current[hIdx] = el; }}
                         className="relative flex items-stretch flex-shrink-0"
-                        onMouseEnter={() => hasDropdown && setActiveIndex(hIdx)}
-                        onMouseLeave={() => setActiveIndex(null)}
+                        onMouseEnter={(e) => hasDropdown && setActive({ idx: hIdx, rect: e.currentTarget.getBoundingClientRect() })}
+                        onMouseLeave={() => setActive(null)}
                     >
                         <button
                             onClick={() => go(buildLink(header.link))}
@@ -161,8 +164,7 @@ export const ProductFiltersNav = ({ headers = [], isLoading = false }) => {
                                 items={header.subLayers}
                                 go={go}
                                 level={0}
-                                anchorMap={headerRefs}
-                                anchorKey={hIdx}
+                                anchorRect={active.rect}
                             />
                         )}
                     </div>

@@ -27,8 +27,10 @@ import {
   Layers3,
   ArrowRight,
   Heart,
-  Icon,
+  BadgePercent,
 } from "lucide-react";
+import { Button } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 import { useSingleProductQuery } from "../../hooks/product/useSingleProductQuery";
 import { useCart } from "../../../cart/hooks/cart/useCartQuery";
@@ -1608,7 +1610,8 @@ const ProductInfo = ({
 
   const [animateHeart, setAnimateHeart] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  const [showPriceBreakup, setShowPriceBreakup] = useState(true);
+  const [showPriceBreakup, setShowPriceBreakup] = useState(false);
+  const [showFullDescription, setShowFullDescription] = useState(false);
 
   const shareRef = useRef();
 
@@ -2254,9 +2257,9 @@ const ProductInfo = ({
   ].filter(({ value }) => value);
 
   return (
-    <div className="bg-[var(--orange-50)] px-3 py-5 sm:px-6 sm:py-8">
+    <div className="bg-primary-subtle/40 px-3 py-5 sm:px-6 sm:py-8">
 
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className="mx-auto max-w-6xl space-y-5 lg:space-y-8">
         <Breadcrumb />
 
         {isCombo ? (
@@ -2271,8 +2274,9 @@ const ProductInfo = ({
           />
         ) : (
           <>
-            <section className="grid items-start gap-5 rounded-2xl border border-[var(--brand-border)] bg-white p-3 sm:gap-8 sm:p-6 lg:grid-cols-2">
-              <div className="min-w-0 overflow-hidden rounded-xl bg-orange-50">
+            <section className="grid items-start gap-5 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:gap-14">
+              {/* Gallery: sticks beside the details on large screens */}
+              <div className="min-w-0 rounded-card border border-black/[0.06] bg-white p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-3 lg:sticky lg:top-[8.5rem]">
                 <ImageGallery
                   label={product.ITEMNAME || product.SUBITEMNAME || "Product image"}
                   images={images.map((img) => ({ img }))}
@@ -2283,172 +2287,230 @@ const ProductInfo = ({
                     discountPercentage: discount,
                     BestDesign: product.BestDesign === "1" || product.BestDesign === "Y",
                   }}
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleWishlist}
+                        aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                        aria-pressed={isWishlisted}
+                        className="grid size-10 cursor-pointer place-items-center rounded-full border border-black/[0.06] bg-white/95 text-black shadow-sm backdrop-blur transition-transform hover:scale-105"
+                      >
+                        <Heart
+                          className={cn("size-[1.125rem]", isWishlisted && "fill-primary text-primary", animateHeart && "motion-safe:animate-pulse")}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div ref={shareRef} className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setShowShare((open) => !open)}
+                          aria-label="Share this product"
+                          aria-expanded={showShare}
+                          className="grid size-10 cursor-pointer place-items-center rounded-full border border-black/[0.06] bg-white/95 text-black shadow-sm backdrop-blur transition-transform hover:scale-105"
+                        >
+                          <Share2 className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                        {showShare && (
+                          <div className="absolute top-0 right-12 z-20 w-48 rounded-xl border border-black/[0.06] bg-white p-3 shadow-popover">
+                            <ShareButtons tagKey={tagKey} />
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  }
                 />
               </div>
 
-              <div className="min-w-0 space-y-5 py-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    {hasSubCategory && (
-                      <p className="mb-1 text-sm font-bold !text-[var(--brand-hover)]">{product.SUBITEMNAME}</p>
+              <div className="min-w-0 space-y-4">
+                {/* Price + name */}
+                <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-3xl font-semibold tracking-tight tabular-nums text-black sm:text-[2rem]">
+                      {formatCurrency(getPrice())}
+                    </span>
+                    {discount > 0 && originalPrice > getPrice() && (
+                      <del className="text-base font-light tabular-nums text-black/50">{formatCurrency(originalPrice)}</del>
                     )}
-                    <h1 className="m-0 break-words text-2xl font-bold leading-tight sm:text-4xl">
-                      {product.ITEMNAME || product.SUBITEMNAME || "Jewellery"}
-                    </h1>
-                  </div>
-
-                  <div className="flex shrink-0 gap-2">
-                    <button
-                      type="button"
-                      onClick={handleWishlist}
-                      aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-                      aria-pressed={isWishlisted}
-                      className="grid h-11 w-11 place-items-center rounded-xl border border-orange-200 bg-orange-50 text-[var(--brand-hover)] hover:bg-orange-100"
-                    >
-                      <Heart
-                        size={19}
-                        fill={isWishlisted ? "currentColor" : "none"}
-                        className={animateHeart ? "motion-safe:animate-pulse" : ""}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    <div ref={shareRef} className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setShowShare((open) => !open)}
-                        aria-label="Share this product"
-                        aria-expanded={showShare}
-                        className="grid h-11 w-11 place-items-center rounded-xl border border-orange-200 bg-orange-50 text-[var(--brand-hover)] hover:bg-orange-100"
-                      >
-                        <Share2 size={19} aria-hidden="true" />
-                      </button>
-                      {showShare && (
-                        <div className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-orange-100 bg-white p-3 shadow-lg">
-                          <ShareButtons tagKey={tagKey} />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <span className="text-3xl font-bold tabular-nums text-[var(--brand-hover)]">
-                    {formatCurrency(getPrice())}
-                  </span>
-                  {discount > 0 && (
-                    <>
-                      <del className="text-sm tabular-nums text-stone-600">{formatCurrency(originalPrice)}</del>
-                      <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-[var(--brand-hover)]">
+                    {discount > 0 && (
+                      <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-sm font-semibold text-success">
                         {formatNumber(discount, 0)}% off
                       </span>
-                    </>
+                    )}
+                  </div>
+                  <p className="m-0 mt-1 text-xs font-light text-black">MRP inclusive of all taxes</p>
+
+                  <h1 className="m-0 mt-4 text-xl leading-snug font-medium break-words text-black capitalize sm:text-2xl">
+                    {(product.ITEMNAME || product.SUBITEMNAME || "Jewellery").toLowerCase()}
+                  </h1>
+                  {(hasPurity || hasSubCategory) && (
+                    <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-sm text-black">
+                      {hasPurity && (
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <Gem className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                          Made with pure {product.NEWPURITY || product.PURITY}% silver
+                        </span>
+                      )}
+                      {hasSubCategory && product.ITEMNAME && (
+                        <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-xs font-medium capitalize">{product.SUBITEMNAME.toLowerCase()}</span>
+                      )}
+                    </p>
                   )}
-                </div>
 
-                <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    disabled={isInCart || cartLoading || cartSuccess}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-primary)] px-3 font-bold text-[var(--brand-hover)] hover:bg-orange-50 disabled:opacity-60"
-                  >
-                    <ShoppingBag size={18} aria-hidden="true" />
-                    {isInCart || cartSuccess ? "Added to cart" : cartLoading ? "Loading cart…" : "Add to cart"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleBuyNow}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-3 font-bold text-white hover:bg-[var(--brand-hover)]"
-                  >
-                    Buy now <ArrowRight size={18} aria-hidden="true" />
-                  </button>
-                </div>
-
-                {isAuthenticated && (
-                  <div className="rounded-xl border border-orange-100 bg-orange-50 p-3 sm:p-4">
-                    <h2 className="mb-2 flex items-center gap-2 text-base font-bold">
-                      <Truck size={18} className="text-[var(--brand-primary)]" aria-hidden="true" />
-                      Check delivery
-                    </h2>
-                    <PincodeChecker />
-                  </div>
-                )}
-
-                {attributes.length > 0 && (
-                  <dl className="grid grid-cols-2 gap-2 sm:gap-3">
-                    {attributes.map(({ icon: AttributeIcon, label, value }) => (
-                      <div key={label} className="min-w-0 rounded-xl border border-orange-100 p-3">
-                        <dt className="flex items-center gap-1.5 text-xs text-stone-600">
-                          <AttributeIcon size={15} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-                          {label}
-                        </dt>
-                        <dd className="mb-0 mt-1 break-words text-sm font-bold">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                  <JewelleryBrandAssurance
-                    assurances={[
-                      { icon: <Gem size={16} />, label: "Sterling Silver" },
-                      { icon: <ShieldCheck size={16} />, label: "BIS Certified" },
-                      { icon: <RefreshCw size={16} />, label: "30-Day Returns" },
-                      { icon: <Truck size={16} />, label: "Free Shipping" },
-                    ]}
-                  />
-              </div>
-               
-            </section>
-
-            <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-4 sm:p-6">
-              <h2 className="mb-3 text-xl font-bold">Product details</h2>
-              {product.Description && product.Description !== "null" && (
-                <p className="mb-4 whitespace-pre-wrap break-words leading-relaxed !text-stone-700">
-                  {product.Description}
-                </p>
-              )}
-              {details.length > 0 && (
-                <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {details.map(({ label, value }) => (
-                    <div key={label} className="min-w-0 rounded-xl bg-orange-50 p-3">
-                      <dt className="text-xs text-stone-600">{label}</dt>
-                      <dd className="mb-0 mt-1 break-words text-sm font-bold">{value}</dd>
+                  {discount > 0 && originalPrice > getPrice() && (
+                    <div className="relative mt-4 overflow-hidden rounded-xl border border-primary/20 bg-[linear-gradient(110deg,color-mix(in_srgb,var(--color-primary)_14%,white),white_55%,color-mix(in_srgb,var(--color-success)_10%,white))] px-4 py-3">
+                      <p className="m-0 flex items-center gap-2 text-sm text-black">
+                        <BadgePercent className="size-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                        You save <strong className="font-semibold">{formatCurrency(originalPrice - getPrice())}</strong> on this piece
+                      </p>
                     </div>
-                  ))}
-                </dl>
-              )}
-              <div className="mt-4 border-t border-orange-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowPriceBreakup((open) => !open)}
-                  aria-expanded={showPriceBreakup}
-                  aria-controls="product-price-breakdown"
-                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-orange-50 px-3 text-left font-bold text-[var(--brand-hover)] hover:bg-orange-100"
-                >
-                  Price breakdown
-                  <ChevronDown size={18} className={showPriceBreakup ? "rotate-180" : ""} aria-hidden="true" />
-                </button>
-                {showPriceBreakup && (
-                  <div id="product-price-breakdown" className="mt-3 overflow-x-auto">
-                    <PriceBreakup product={product} showPriceBreakup={showPriceBreakup} />
+                  )}
+
+                  {/* Actions */}
+                  <div className="mt-5 grid grid-cols-2 gap-2.5">
+                    <Button size="lg" variant="outline" onClick={handleBuyNow} className="w-full">
+                      Buy now
+                    </Button>
+                    {isInCart || cartSuccess ? (
+                      <Button size="lg" onClick={() => navigate("/cart")} className="group w-full">
+                        <ShoppingBag strokeWidth={1.75} aria-hidden="true" />
+                        View cart{cartProducts.length > 0 ? ` (${cartProducts.length})` : ""}
+                        <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </Button>
+                    ) : (
+                      <Button size="lg" onClick={handleAddToCart} loading={cartLoading} className="w-full">
+                        <ShoppingBag strokeWidth={1.75} aria-hidden="true" />
+                        Add to cart
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Delivery */}
+                {isAuthenticated && (
+                  <div className="overflow-hidden rounded-card border border-black/[0.06] bg-white">
+                    <div className="flex items-stretch">
+                      <h2 className="m-0 flex items-center gap-2 bg-white px-4 py-3 text-base font-semibold text-black sm:px-5">
+                        <Truck className="size-[1.125rem] text-primary" strokeWidth={1.75} aria-hidden="true" />
+                        Delivery
+                      </h2>
+                      <div className="flex flex-1 items-center justify-end rounded-bl-2xl bg-gradient-to-r from-primary/70 to-primary px-4 text-xs font-semibold text-white italic">
+                        Fast, insured shipping
+                      </div>
+                    </div>
+                    <div className="px-4 pt-1 pb-4 sm:px-5">
+                      <PincodeChecker />
+                    </div>
                   </div>
                 )}
+
+                {/* Highlights */}
+                {attributes.length > 0 && (
+                  <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
+                    <h2 className="m-0 mb-3 text-base font-semibold text-black">Highlights</h2>
+                    <dl className="m-0 grid grid-cols-2 gap-2.5">
+                      {attributes.map(({ icon: AttributeIcon, label, value }) => (
+                        <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl bg-primary-subtle/50 p-3">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-sm">
+                            <AttributeIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <dt className="text-[0.6875rem] font-medium tracking-wide text-black uppercase">{label}</dt>
+                            <dd className="m-0 truncate text-sm font-semibold text-black capitalize">{value}</dd>
+                          </div>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
+
+                {/* Assurance */}
+                <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
+                  <h2 className="m-0 mb-4 text-base font-semibold text-black">BMG assures you</h2>
+                  <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
+                    {[
+                      { icon: Gem, label: "Sterling silver" },
+                      { icon: ShieldCheck, label: "BIS certified" },
+                      { icon: RefreshCw, label: "30-day returns" },
+                      { icon: Truck, label: "Free shipping" },
+                    ].map(({ icon: AssureIcon, label }) => (
+                      <li key={label} className="flex flex-col items-center gap-2 text-center">
+                        <span className="grid size-12 place-items-center rounded-full bg-primary text-white shadow-[0_8px_18px_-10px_var(--color-primary)] ring-4 ring-primary-subtle">
+                          <AssureIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className="text-xs leading-tight font-medium text-black">{label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Description + specifications */}
+                <div className="overflow-hidden rounded-card border border-black/[0.06] bg-white">
+                  <h2 className="m-0 bg-gradient-to-r from-primary-subtle to-white px-4 py-3.5 text-base font-semibold text-black sm:px-5">
+                    Product description
+                  </h2>
+                  <div className="p-4 sm:p-5">
+                    {product.Description && product.Description !== "null" && (
+                      <>
+                        <p className={cn("m-0 text-sm leading-relaxed font-light break-words whitespace-pre-wrap text-black", !showFullDescription && "line-clamp-3")}>
+                          {product.Description}
+                        </p>
+                        {product.Description.length > 160 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFullDescription((open) => !open)}
+                            className="mt-1 cursor-pointer text-sm font-semibold text-primary hover:underline"
+                          >
+                            {showFullDescription ? "Show less" : "Show more"}
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {details.length > 0 && (
+                      <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-black/[0.06] pt-4">
+                        {details.map(({ label, value }) => (
+                          <div key={label} className="min-w-0">
+                            <dt className="text-xs font-light text-black">{label}</dt>
+                            <dd className="m-0 mt-0.5 text-sm font-medium break-words text-black capitalize">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                  <div className="border-t border-black/[0.06]">
+                    <button
+                      type="button"
+                      onClick={() => setShowPriceBreakup((open) => !open)}
+                      aria-expanded={showPriceBreakup}
+                      aria-controls="product-price-breakdown"
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 bg-transparent px-4 py-3.5 text-left text-base font-semibold text-black transition-colors hover:bg-primary-subtle/40 sm:px-5"
+                    >
+                      Price breakdown
+                      <ChevronDown className={cn("size-4 transition-transform", showPriceBreakup && "rotate-180")} aria-hidden="true" />
+                    </button>
+                    {showPriceBreakup && (
+                      <div id="product-price-breakdown" className="overflow-x-auto px-4 pb-4 sm:px-5">
+                        <PriceBreakup product={product} showPriceBreakup={showPriceBreakup} />
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </section>
-
           
           </>
         )}
 
-        <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-4 sm:p-6">
-          <h2 className="mb-3 flex items-center gap-2 text-xl font-bold">
-            <Sparkles size={19} className="text-[var(--brand-primary)]" aria-hidden="true" />
+        <section className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-6">
+          <h2 className="m-0 mb-4 flex items-center gap-2 text-lg font-semibold text-black">
+            <Sparkles className="size-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
             Jewellery care
           </h2>
-          <ul className="m-0 grid list-none gap-2 p-0 text-sm text-stone-700 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid list-none gap-2.5 p-0 text-sm font-light text-black sm:grid-cols-2 lg:grid-cols-3">
             {JEWELLERY_CARE_TIPS.map((tip) => (
-              <li key={tip} className="flex items-start gap-2 rounded-xl bg-orange-50 p-3">
-                <Check size={16} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+              <li key={tip} className="flex items-start gap-2.5 rounded-xl bg-primary-subtle/50 p-3">
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 {tip}
               </li>
             ))}

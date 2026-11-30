@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Heart, LogOut, Menu, ShoppingBag, UserRound, Video } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useDispatch } from "react-redux";
@@ -73,6 +73,9 @@ export default function Header({ isAuthenticated }) {
 
   const scrolled = useScrolledPast(24);
   const utilityRef = useRef(null);
+  // The product listing scrolls the header away so the filters and grid get the full screen.
+  const { pathname } = useLocation();
+  const isStatic = pathname === "/products-page";
 
   // The spacer always reserves the full (expanded) header height so the page never
   // jumps when the top bar slides away; the bar's height drives the slide distance.
@@ -80,6 +83,7 @@ export default function Header({ isAuthenticated }) {
     const header = headerRef.current;
     const spacer = spacerRef.current;
     const utility = utilityRef.current;
+    if (isStatic) return undefined;
     const resize = () => {
       const utilityHeight = utility?.offsetHeight ?? 0;
       header.style.setProperty("--utility-height", `${utilityHeight}px`);
@@ -93,7 +97,7 @@ export default function Header({ isAuthenticated }) {
     observer.observe(header);
     if (utility) observer.observe(utility);
     return () => observer.disconnect();
-  }, []);
+  }, [isStatic]);
 
   const closeMenu = () => {
     setMobileMenuOpen(false);
@@ -112,8 +116,13 @@ export default function Header({ isAuthenticated }) {
 
   return (
     <>
-      <div ref={spacerRef} aria-hidden="true" />
-      <header ref={headerRef} className="store-header" data-scrolled={scrolled || undefined}>
+      {!isStatic && <div ref={spacerRef} aria-hidden="true" />}
+      <header
+        ref={headerRef}
+        className="store-header"
+        data-static={isStatic || undefined}
+        data-scrolled={(!isStatic && scrolled) || undefined}
+      >
         <div ref={utilityRef} className="store-header-utility" aria-hidden={scrolled || undefined} inert={scrolled}>
           <div className="store-header-shell store-header-utility-inner">
             <Link to="/appointment" className="store-header-live">

@@ -1,11 +1,15 @@
-// components/filters/FilterChip.jsx
-import { X } from 'lucide-react';
+import { X } from "lucide-react";
 
-export const FilterChip = ({ label, onRemove, bgColor = "bg-amber-50" }) => (
-    <div className={`flex items-center gap-1 ${bgColor} text-amber-800 px-3 py-1.5 rounded-full text-[10px] sm:text-sm`}>
-        <span>{label}</span>
-        <button onClick={onRemove} className="text-amber-600 hover:text-amber-800 ml-1">
-            <X size={14} />
+export const FilterChip = ({ label, onRemove }) => (
+    <span className="inline-flex h-8 items-center gap-1 rounded-full border border-primary/30 bg-primary-subtle pr-1 pl-3 text-xs font-medium text-black">
+        <span className="capitalize">{label}</span>
+        <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remove ${label}`}
+            className="grid size-6 cursor-pointer place-items-center rounded-full text-black transition-colors hover:bg-primary hover:text-white"
+        >
+            <X className="size-3.5" aria-hidden="true" />
         </button>
-    </div>
+    </span>
 );

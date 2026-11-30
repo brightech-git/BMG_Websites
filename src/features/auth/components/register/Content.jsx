@@ -73,7 +73,7 @@ function DetailsForm({ defaultValues, onDone }) {
                 </div>
             )}
 
-            <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-2">
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-2.5">
                 <motion.div variants={fadeUp} custom={1}>
                     <TextField
                         control={control}
@@ -132,9 +132,9 @@ function DetailsForm({ defaultValues, onDone }) {
                     <CheckboxField
                         control={control}
                         name="terms"
-                      
+                     
                         label={
-                            <span>
+                            <span className="text-xs">
                                 I agree to the{" "}
                                 <Link to="/terms-conditions" className="font-medium text-primary underline-offset-4 hover:underline">
                                     Terms of Service
@@ -145,6 +145,7 @@ function DetailsForm({ defaultValues, onDone }) {
                                 </Link>
                             </span>
                         }
+                        
                     />
                 </motion.div>
                 <motion.div variants={fadeUp} custom={6}>

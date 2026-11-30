@@ -235,6 +235,7 @@ function CheckboxField({ label, description, disabled, className, ...p }) {
           label={label}
           description={description}
           disabled={disabled}
+          
         />
       )}
     />

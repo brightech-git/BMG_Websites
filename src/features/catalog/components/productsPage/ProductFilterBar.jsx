@@ -3,11 +3,13 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
 import { resetFilters } from "../../../../redux/slices/filterSlice";
-import { formatCurrency, formatWeight } from "../../../../utils/index.js";
+import { formatCurrency, formatNumber, formatWeight } from "../../../../utils/index.js";
 import { useGetFilters, useGetProductsFilters } from "../../hooks/product/useFilterProducts";
 
 import { MobileFilterBar } from "../../../../component/filter/MobileFilterBar";
-import { DesktopFilterBar } from "../../../../component/filter/DesktopFilterBar";
+import { DesktopFilterSidebar } from "../../../../component/filter/DesktopFilterSidebar";
+import { FilterChipList } from "../../../../component/filter/FilterChipList";
+import { Select } from "@/components/ui";
 
 const PRICE_RANGE = { min: 0, max: 1000, step: 100 };
 const WEIGHT_RANGE = { min: 0, max: 1000, step: 1 };
@@ -87,9 +89,9 @@ export function RangeSlider({ range, applyRange, rangeConfig, isPrice }) {
 
   return (
     <div className="w-full px-2">
-      <div ref={sliderRef} className="relative h-2 bg-gray-200 rounded">
+      <div ref={sliderRef} className="relative mt-2 h-1.5 rounded-full bg-black/10">
         <div
-          className="absolute h-full bg-[var(--primary-hover-color)] rounded"
+          className="absolute h-full rounded-full bg-primary"
           style={{
             left: `${pct(local[0])}%`,
             width: `${pct(local[1]) - pct(local[0])}%`,
@@ -100,12 +102,12 @@ export function RangeSlider({ range, applyRange, rangeConfig, isPrice }) {
             key={i}
             onMouseDown={() => setDrag(i)}
             onTouchStart={() => setDrag(i)}
-            className="absolute w-5 h-5 bg-white border-2 border-[var(--primary-hover-color)] rounded-full -top-1.5 touch-none cursor-grab active:cursor-grabbing"
+            className="absolute -top-[7px] size-5 cursor-grab touch-none rounded-full border-2 border-primary bg-white shadow-sm active:cursor-grabbing"
             style={{ left: `${pct(local[i])}%`, marginLeft: "-10px" }}
           />
         ))}
       </div>
-      <div className="flex justify-between text-sm mt-2 text-gray-600">
+      <div className="mt-3 flex justify-between text-xs font-medium text-black">
         <span>{isPrice ? formatCurrency(local[0]) : formatWeight(local[0])}</span>
         <span>{isPrice ? formatCurrency(local[1]) : formatWeight(local[1])}</span>
       </div>
@@ -114,17 +116,17 @@ export function RangeSlider({ range, applyRange, rangeConfig, isPrice }) {
 }
 
 export const CheckboxList = ({ items, selectedIds, toggleId, isDesktop }) => (
-  <div className={`space-y-1 p-2 ${isDesktop ? "max-h-[200px]" : "min-h-full"} overflow-y-auto`}>
+  <div className={`space-y-0.5 ${isDesktop ? "thin-scrollbar max-h-60" : "min-h-full"} overflow-y-auto`}>
     {items.map((item) => (
       <label
         key={item.id}
-        className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 hover:text-amber-600 py-1 select-none"
+        className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-light text-black select-none transition-colors hover:bg-primary-subtle/60"
       >
         <input
           type="checkbox"
           checked={selectedIds.has(Number(item.id))}
           onChange={() => toggleId(Number(item.id))}
-          className="accent-amber-600 w-4 h-4 rounded"
+          className="size-4 shrink-0 cursor-pointer rounded accent-primary"
         />
         {item.filterTitle}
       </label>
@@ -158,7 +160,7 @@ export const RangeFilterPanel = ({
   const showSlider = notSlider.includes(filterKey.toLowerCase());
 
   return (
-    <div className="p-3 space-y-3">
+    <div className="space-y-3 px-2 pt-1">
       {!showSlider &&
         <RangeSlider
           range={curRange}
@@ -171,17 +173,17 @@ export const RangeFilterPanel = ({
       }
 
       {items.length > 0 && (
-        <div className="space-y-1 mt-2 max-h-48 overflow-y-auto">
+        <div className="thin-scrollbar mt-2 max-h-48 space-y-0.5 overflow-y-auto">
           {items.map((item) => (
             <label
               key={item.id}
-              className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 hover:text-amber-600 py-1 select-none"
+              className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-light text-black select-none transition-colors hover:bg-primary-subtle/60"
             >
               <input
                 type="checkbox"
                 checked={curRange[0] === item.min && curRange[1] === item.max}
                 onChange={() => handleBracketToggle(item)}
-                className="accent-amber-600 w-4 h-4 rounded"
+                className="size-4 shrink-0 cursor-pointer rounded accent-primary"
               />
               {item.filterTitle}
             </label>
@@ -193,17 +195,17 @@ export const RangeFilterPanel = ({
 };
 
 export const SizeList = ({ sizeOptions, selectedSize, handleSizeChange, isDesktop }) => (
-  <div className={`space-y-1 p-2 ${isDesktop ? "max-h-[200px]" : "min-h-full"} overflow-y-auto`}>
+  <div className={`space-y-0.5 ${isDesktop ? "thin-scrollbar max-h-60" : "min-h-full"} overflow-y-auto`}>
     {sizeOptions.map((size) => (
       <label
         key={size.id}
-        className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 hover:text-amber-600 py-1 select-none"
+        className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-light text-black select-none transition-colors hover:bg-primary-subtle/60"
       >
         <input
           type="checkbox"
           checked={selectedSize.has(size.sizeName)}
           onChange={() => handleSizeChange(size.sizeName)}
-          className="accent-amber-600 w-4 h-4 rounded"
+          className="size-4 shrink-0 cursor-pointer rounded accent-primary"
         />
         Size {size.sizeName}
       </label>
@@ -212,17 +214,17 @@ export const SizeList = ({ sizeOptions, selectedSize, handleSizeChange, isDeskto
 );
 
 export const SubItemList = ({ subItemOptions, selectedSubItem, handleSubItemChange, isDesktop }) => (
-  <div className={`space-y-1 p-2 ${isDesktop ? "max-h-[200px]" : "min-h-full"} overflow-y-auto`}>
+  <div className={`space-y-0.5 ${isDesktop ? "thin-scrollbar max-h-60" : "min-h-full"} overflow-y-auto`}>
     {subItemOptions.map((sub) => (
       <label
         key={sub}
-        className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 hover:text-amber-600 py-1 select-none"
+        className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-light text-black select-none transition-colors hover:bg-primary-subtle/60"
       >
         <input
           type="checkbox"
           checked={selectedSubItem.has(sub)}
           onChange={() => handleSubItemChange(sub)}
-          className="accent-amber-600 w-4 h-4 rounded"
+          className="size-4 shrink-0 cursor-pointer rounded accent-primary"
         />
         {sub}
       </label>
@@ -230,7 +232,7 @@ export const SubItemList = ({ subItemOptions, selectedSubItem, handleSubItemChan
   </div>
 );
 
-export default function ProductFilterBar({ totalResults = 0, resultsLoading, ItemName }) {
+export default function ProductFilterBar({ totalResults = 0, resultsLoading, ItemName, children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -421,7 +423,6 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
       chips.push({
         label: `Sort: ${SORT_OPTIONS.find((o) => o.value === sortBy)?.label}`,
         onRemove: () => handleSortChange(""),
-        bgColor: "bg-gray-100",
       });
     }
 
@@ -541,25 +542,75 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
     setOpenDropdown,
   };
 
-  return isDesktop ? (
-    <DesktopFilterBar
-      {...sharedProps}
-      filtersLoading={filtersLoading}
-      productFiltersLoading={productFiltersLoading}
-    />
-  ) : (
-    <MobileFilterBar
-      {...sharedProps}
-      isFilterPanelOpen={isFilterPanelOpen}
-      setIsFilterPanelOpen={setIsFilterPanelOpen}
-      isSortPanelOpen={isSortPanelOpen}
-      setIsSortPanelOpen={setIsSortPanelOpen}
-      activeMobileFilter={allFilterSections.includes(activeMobileFilter)
-        ? activeMobileFilter
-        : allFilterSections[0]}
-      setActiveMobileFilter={setActiveMobileFilter}
-      totalResults={totalResults}
-      resultsLoading={resultsLoading}
-    />
+  const chips = getActiveChips();
+  const sortOptions = [{ value: "featured", label: "Featured" }, ...SORT_OPTIONS];
+  const title = ItemName || "All jewellery";
+
+  const toolbar = (
+    <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="m-0 truncate text-xl font-semibold tracking-tight text-black capitalize sm:text-2xl">
+          {title}
+        </h1>
+        <p className="m-0 mt-0.5 text-sm font-light text-black" role="status">
+          {resultsLoading ? "Finding pieces…" : `${formatNumber(totalResults, 0)} ${totalResults === 1 ? "product" : "products"}`}
+        </p>
+      </div>
+      {/* {isDesktop && (
+        <label className="flex items-center gap-2 text-sm font-light text-black">
+          Sort by
+          <Select
+            size="sm"
+            className="w-52 bg-white font-medium"
+            options={sortOptions}
+            value={sortBy || "featured"}
+            onValueChange={(value) => handleSortChange(value === "featured" ? "" : value)}
+          />
+        </label>
+      )} */}
+    </div>
+  );
+
+  const chipRow = chips.length > 0 && (
+    <div className="mb-4">
+      <FilterChipList filters={chips} onClearAll={clearAll} showClearAll={getActiveFilterCount() > 0} />
+    </div>
+  );
+
+  if (isDesktop) {
+    return (
+      <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]">
+        <DesktopFilterSidebar
+          {...sharedProps}
+          loading={filtersLoading || productFiltersLoading}
+        />
+        <div className="min-w-0">
+          {toolbar}
+          {chipRow}
+          {children}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {toolbar}
+      <MobileFilterBar
+        {...sharedProps}
+        isFilterPanelOpen={isFilterPanelOpen}
+        setIsFilterPanelOpen={setIsFilterPanelOpen}
+        isSortPanelOpen={isSortPanelOpen}
+        setIsSortPanelOpen={setIsSortPanelOpen}
+        activeMobileFilter={allFilterSections.includes(activeMobileFilter)
+          ? activeMobileFilter
+          : allFilterSections[0]}
+        setActiveMobileFilter={setActiveMobileFilter}
+        totalResults={totalResults}
+        resultsLoading={resultsLoading}
+      />
+      {chipRow}
+      {children}
+    </>
   );
 }

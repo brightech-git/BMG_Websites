@@ -22,6 +22,13 @@
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.35);
 }
 
+/* Product listing: header scrolls with the page instead of staying fixed. */
+.store-header[data-static] {
+  position: relative;
+  transform: none;
+  will-change: auto;
+}
+
 .store-header-shell {
   width: min(100%, 90rem);
   margin-inline: auto;
@@ -273,13 +280,10 @@
   .store-header-menu {
     display: inline-flex;
     margin-left: 0.25rem;
-    background: #000;
-    color: #fff !important;
+    color: #000 ;
   }
 
-  .store-header-menu:hover {
-    background: #F16136;
-  }
+ 
 
   .store-header-search {
     grid-column: 1 / -1;

@@ -1,3 +1,4 @@
+import { usePayments } from "../../../payment/hooks/payment/usePaymentOption";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -15,7 +16,6 @@ import { formatCurrency, formatNumber, formatWeight } from "../../../../utils/in
 import fallbackImage from "../../../../assets/icons/silverIcon.png";
 import { AddressModal } from "../../../address/components/address/AddressModal";
 import AddressFormDrawer from "../../../address/components/AddressFormDrawer";
-import PaymentOptionsDialog from "./PaymentOption";
 import { Button, DefaultBadge, Spinner } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -234,12 +234,36 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedAddress, setSelectedAddress] = useState(null);
-  const [paymentMode, setPaymentMode] = useState('ONLINE');
+  const [paymentMode, setPaymentMode] = useState("ONLINE");
+  const paymentSettings = usePayments();
+  const availablePayments = useMemo(() => {
+    const settings = Array.isArray(paymentSettings.data) ? paymentSettings.data : [];
+    return settings.filter((option) => option.active === true).flatMap((option) => {
+      const name = String(option.paymentName || "").toUpperCase();
+      const mode = name === "CASH" ? "COD" : name;
+      const display = PAYMENT_OPTIONS.find((item) => item.value === mode);
+      if (display) return [display];
+      if (name === "UPI") {
+        return [{
+          value: "UPI",
+          label: "UPI",
+          description: "Pay using a UPI app through Razorpay",
+          icon: QrCode,
+        }];
+      }
+      return [];
+    });
+  }, [paymentSettings.data]);
+
+  useEffect(() => {
+    if (!availablePayments.some((option) => option.value === paymentMode)) {
+      setPaymentMode(availablePayments[0]?.value || "");
+    }
+  }, [availablePayments, paymentMode]);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [pincode] = useState(null);
   const [addressFormOpen, setAddressFormOpen] = useState(false);
-  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const orderInFlight = useRef(false);
@@ -442,13 +466,6 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
     [cartItems, totalAmount, selectedAddress, profile?.email, finalPincode, shippingFee, createOrderMutation, navigate]
   );
 
-  // Handle payment method selection from dialog (only for online)
-  const handlePaymentMethodSelect = (method) => {
-    // Pass both mode and method to the unified function
-    proceedWithOrder("ONLINE", method);
-    setShowPaymentDialog(false); // close the dialog
-  };
-
   const submitOrder = useCallback(() => {
     if (!selectedAddress) {
       toast.error("Please select a delivery address");
@@ -460,9 +477,13 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
       return;
     }
 
-    if (paymentMode === "ONLINE") {
-      // Show payment options dialog
-      setShowPaymentDialog(true);
+    if (paymentSettings.isError || !availablePayments.some((option) => option.value === paymentMode)) {
+      toast.error("Please select an available payment method.");
+      return;
+    }
+
+    if (paymentMode === "ONLINE" || paymentMode === "UPI") {
+      proceedWithOrder("ONLINE", paymentMode === "UPI" ? "UPI" : null);
       return;
     }
 
@@ -470,7 +491,7 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
       // Directly proceed with COD
       proceedWithOrder("COD");
     }
-  }, [selectedAddress, cartItems, paymentMode, proceedWithOrder]);
+  }, [selectedAddress, cartItems, paymentMode, proceedWithOrder, availablePayments, paymentSettings.isError]);
 
 
 
@@ -663,7 +684,19 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
                 {currentStep === 3 && (
                   <fieldset className="m-0 grid gap-3 border-0 p-0">
                     <legend className="sr-only">Choose a payment method</legend>
-                    {PAYMENT_OPTIONS.map(({ value, label, description, icon: Icon, chips }) => {
+                    {paymentSettings.isPending && <p role="status">Loading payment options…</p>}
+                    {paymentSettings.isError && (
+                      <div role="alert">
+                        <p>Payment options couldn’t be loaded.</p>
+                        <button type="button" onClick={() => paymentSettings.refetch()} className="min-h-11 text-primary underline">
+                          Try again
+                        </button>
+                      </div>
+                    )}
+                    {!paymentSettings.isPending && !paymentSettings.isError && availablePayments.length === 0 && (
+                      <p role="status">Payments are currently unavailable. Please try again later.</p>
+                    )}
+                    {availablePayments.map(({ value, label, description, icon: Icon, chips }) => {
                       const checked = paymentMode === value;
                       return (
                         <label
@@ -722,7 +755,7 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
               <div
                 className={cn(
                   "z-30 items-center gap-2 border-t border-black/[0.06] bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:flex lg:bg-white lg:px-6 lg:py-4",
-                  showAddressModal || addressFormOpen || showPaymentDialog || isProcessing
+                  showAddressModal || addressFormOpen || isProcessing
                     ? "hidden"
                     : "fixed inset-x-0 bottom-0 flex shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.2)] lg:shadow-none"
                 )}
@@ -743,9 +776,9 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
                     <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </Button>
                 ) : (
-                  <Button onClick={submitOrder} disabled={!deliveryReady || isProcessing} loading={isProcessing} className="min-w-0 lg:ml-auto lg:min-w-52">
+                  <Button onClick={submitOrder} disabled={!deliveryReady || isProcessing || paymentSettings.isPending || paymentSettings.isError || !availablePayments.some((option) => option.value === paymentMode)} loading={isProcessing} className="min-w-0 lg:ml-auto lg:min-w-52">
                     <LockKeyhole aria-hidden="true" />
-                    {paymentMode === "ONLINE" ? <>Pay<span className="hidden sm:inline"> {formatCurrency(totalAmount)}</span><span className="sm:hidden"> now</span></> : "Place order"}
+                    {paymentMode !== "COD" ? <>Pay<span className="hidden sm:inline"> {formatCurrency(totalAmount)}</span><span className="sm:hidden"> now</span></> : "Place order"}
                   </Button>
                 )}
               </div>
@@ -770,11 +803,6 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
         </div>
       </div>
 
-      <PaymentOptionsDialog
-        isOpen={showPaymentDialog}
-        onClose={() => setShowPaymentDialog(false)}
-        onConfirm={handlePaymentMethodSelect}
-      />
       <AddressModal
         show={showAddressModal}
         onHide={() => setShowAddressModal(false)}

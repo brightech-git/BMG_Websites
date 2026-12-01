@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, CheckCircle2, Clock3, Package, RefreshCw, ShoppingBag, XCircle } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { getPaymentStatus } from "../api/paymentServiceicici";
+import { getRazorpayStatus } from "../api/razorpayService";
 import { getOrderById } from "../../orders/api/orderService";
 import { useCreateReOrder } from "../../orders/hooks/order/useReorder";
 import { useCart } from "../../cart/hooks/cart/useCartQuery";
@@ -97,8 +97,17 @@ export default function PaymentStatus() {
     const [retryError, setRetryError] = useState("");
     const clearedOrders = useRef(new Set());
     const verification = useQuery({
-        queryKey: ["checkout-result", orderId, cod],
-        queryFn: () => cod ? getOrderById(orderId) : getPaymentStatus(orderId),
+        queryKey: ["checkout-result", "razorpay", orderId, cod],
+        queryFn: async () => {
+            if (cod) return getOrderById(orderId);
+            const status = await getRazorpayStatus(orderId);
+            try {
+                const order = await getOrderById(orderId);
+                return { ...order, ...status };
+            } catch {
+                return status;
+            }
+        },
         enabled: Boolean(orderId),
         retry: false,
         refetchOnWindowFocus: false,

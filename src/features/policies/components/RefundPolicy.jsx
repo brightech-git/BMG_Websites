@@ -1,79 +1,89 @@
-import React from "react";
-import "./ShippingPolicy.css";
+import { CalendarClock, CloudLightning, Package, PackageCheck, Truck, Undo2 } from 'lucide-react';
+import PolicyLayout, { PolicyList } from './PolicyLayout';
 
-const shippingSections = [
+const sections = [
   {
-    title: "General Shipping",
-    items: [
-      "The management of BMG JEWELLERS is happy to provide secured shipping to customers for purchased orders within the geographical boundary of India. The operations team and their associates strive to ensure delivery is made accurately, in perfect condition, and on time. At present, delivery is available in ALL towns, cities, and villages. The user must provide the full name, address, and contact number of the recipient."
-    ]
+    title: 'General shipping',
+    icon: Truck,
+    content: (
+      <p className="m-0">
+        We ship purchased orders securely anywhere within India, to all towns, cities and villages. Our operations team
+        works to deliver every order accurately, in perfect condition and on time. Please give the recipient&apos;s full
+        name, address and contact number.
+      </p>
+    ),
   },
   {
-    title: "Delivery Schedule",
-    items: [
-      "BMG JEWELLERS aims to deliver shipments to customers within 3 to 7 working days, depending on the availability of products.",
-      "In certain cases, it may take more than 3 to 7 working days for designing or procuring the product. Customer will be informed promptly.",
-      "Delivery guarantee is subject to the terms and conditions of the respective courier service or shipping agent.",
-      "Errors in recipient info may prevent delivery.",
-      "Estimated delivery time starts from dispatch date; it may vary depending on circumstances.",
-      "Orders are processed for shipping only after payment approval."
-    ]
+    title: 'Delivery schedule',
+    icon: CalendarClock,
+    content: (
+      <PolicyList
+        items={[
+          'We aim to deliver within 3 to 7 working days, depending on product availability.',
+          'Some pieces take longer to design or procure. We will tell you promptly if so.',
+          'Delivery is subject to the terms of the courier or shipping agent.',
+          'Errors in recipient details may prevent delivery.',
+          'Estimated delivery time starts from the dispatch date and may vary.',
+          'Orders are processed for shipping only after payment is approved.',
+        ]}
+      />
+    ),
   },
   {
-    title: "Shipment Procedure",
-    items: [
-      "Shipment delivered only to specified delivery address confirmed by the user.",
-      "For gift shipments, recipient signature is required.",
-      "Support team may contact customers to confirm address, availability, etc.",
-      "Shipment can be tracked via courier agent. Not responsible for delays due to courier or statutory clearance."
-    ]
+    title: 'Shipment procedure',
+    icon: PackageCheck,
+    content: (
+      <PolicyList
+        items={[
+          'Shipments are delivered only to the address you confirmed.',
+          'Gift shipments need the recipient’s signature.',
+          'Our support team may contact you to confirm the address or availability.',
+          'Track your shipment with the courier. We are not responsible for courier or statutory delays.',
+        ]}
+      />
+    ),
   },
   {
-    title: "Force Majeure",
-    items: [
-      "Any delay or failure in delivery caused by Force Majeure events (acts of God, natural disasters, strikes, government restrictions, etc.) is excused and BMG JEWELLERS is not responsible."
-    ]
+    title: 'Force majeure',
+    icon: CloudLightning,
+    content: (
+      <p className="m-0">
+        Delays or failed deliveries caused by events beyond our control (natural disasters, strikes, government
+        restrictions and similar) are excused, and BMG Jewellers is not responsible for them.
+      </p>
+    ),
   },
   {
-    title: "Return Shipments",
-    items: [
-      "If the shipment is not in good condition or shows signs of tampering, refuse delivery and return package.",
-      "Courier may attempt delivery twice more; if not received, shipment returns to BMG JEWELLERS and customer bears shipping and handling charges."
-    ]
+    title: 'Return shipments',
+    icon: Undo2,
+    content: (
+      <PolicyList
+        items={[
+          'If a package looks damaged or tampered with, refuse delivery and return it.',
+          'The courier may try delivery twice more. If it is still not received, it returns to us and shipping and handling charges are borne by the customer.',
+        ]}
+      />
+    ),
   },
   {
-    title: "Packaging",
-    items: [
-      "BMG JEWELLERS packages all items carefully in shockproof boxes with tamper-proof seal. Special gift packaging available upon request."
-    ]
-  }
+    title: 'Packaging',
+    icon: Package,
+    content: (
+      <p className="m-0">
+        Every item is packed carefully in a shockproof box with a tamper-proof seal. Gift packaging is available on
+        request.
+      </p>
+    ),
+  },
 ];
 
-const ShippingPolicy = () => {
-  return (
-    <>
-      <div className="shipping-policy">
-        <div className="policy-wrapper">
-          <h2 className="policy-title">Shipping Policy</h2>
-
-          {shippingSections.map((section, index) => (
-            <details className="policy-accordion" key={index}>
-              <summary>{section.title}</summary>
-              <ul className="policy-content">
-                {section.items.map((item, idx) => (
-
-                  <li key={idx}>
-
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-};
+const ShippingPolicy = () => (
+  <PolicyLayout
+    icon={Truck}
+    title="Shipping policy"
+    intro="How we ship your order, how long it takes and what happens if something goes wrong."
+    sections={sections}
+  />
+);
 
 export default ShippingPolicy;

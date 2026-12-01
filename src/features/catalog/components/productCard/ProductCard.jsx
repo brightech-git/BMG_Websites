@@ -9,7 +9,7 @@ import fallbackImage from '../../../../assets/icons/fallback.jpg';
 import { useMobileGate } from '../../../auth/hooks/useMobileGate';
 import { formatCurrency, formatWeight } from '../../../../utils/index.js';
 import { cn } from '@/lib/utils';
-import { ShineBadge } from '@/components/ui';
+import { DefaultBadge, ShineBadge } from '@/components/ui';
 
 import "animate.css";
 
@@ -163,11 +163,14 @@ const ProductCard = ({ item }) => {
 
     return (
         <article
-            className="group/card relative flex h-full w-full flex-col overflow-hidden rounded-card border border-black/[0.06] bg-white transition-[box-shadow,border-color] duration-300 hover:border-primary/30 hover:shadow-[0_18px_40px_-22px_color-mix(in_srgb,var(--color-primary)_55%,transparent)]"
+            className="group/card relative flex h-full w-full flex-col rounded-card border border-black/[0.06] bg-white transition-[box-shadow,border-color] duration-300 hover:border-primary/30 hover:shadow-[0_18px_40px_-22px_color-mix(in_srgb,var(--color-primary)_55%,transparent)]"
         >
+            {/* Combo: folded ribbon over the card edge, same finish as the Default address badge */}
+            {isCombo && <DefaultBadge variant="ribbon" label="Combo" icon={Layers} />}
+
             {/* Image */}
             <div
-                className="relative aspect-square cursor-pointer overflow-hidden bg-primary-subtle/40"
+                className="relative aspect-square cursor-pointer overflow-hidden rounded-t-card bg-primary-subtle/40"
                 onClick={clickProduct}
                 onMouseEnter={() => !isTouchDevice && setHover(true)}
                 onMouseLeave={() => !isTouchDevice && setHover(false)}
@@ -204,11 +207,10 @@ const ProductCard = ({ item }) => {
                     </div>
                 )}
 
-                {/* Top-left badges: combo and discount, both with the shine finish */}
-                {(isCombo || discountPercentage > 0) && (
-                    <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5">
-                        {isCombo && <ShineBadge tone="green" icon={Layers}>Combo</ShineBadge>}
-                        {discountPercentage > 0 && <ShineBadge tone="brand">{discountPercentage}% off</ShineBadge>}
+                {/* Discount: shiny brand pill that blinks softly to draw the eye */}
+                {discountPercentage > 0 && (
+                    <div className="absolute top-2.5 left-2.5 z-10">
+                        <ShineBadge tone="brand" blink>{discountPercentage}% off</ShineBadge>
                     </div>
                 )}
 

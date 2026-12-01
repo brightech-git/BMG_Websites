@@ -7,7 +7,7 @@ const About = () => {
     // Set page meta
     useDocumentMeta({
         title: 'About Us',
-        description: '#',
+        description: 'BMG Jewellers, Madurai: one of India\'s largest 92.5 BIS hallmark silver showrooms. Our story, values and promise.',
     });
 
     return (

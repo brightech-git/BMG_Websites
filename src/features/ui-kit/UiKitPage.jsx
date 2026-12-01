@@ -225,6 +225,11 @@ export default function UiKitPage() {
           </Button>
           <Button disabled>Disabled</Button>
         </Row>
+        <div className="flex flex-wrap items-center gap-3 rounded-card bg-[linear-gradient(120deg,color-mix(in_srgb,var(--color-primary)_80%,black),var(--color-primary),color-mix(in_srgb,var(--color-primary)_55%,white))] p-6">
+          <Button variant="glass"><ShoppingBag /> Glass on colour</Button>
+          <Button variant="glass" size="icon" aria-label="Wishlist"><Heart /></Button>
+          <Button glass={false} variant="dark">Glass off</Button>
+        </div>
       </Section>
 
       <Section title="Text inputs" description="Plain controls for use outside react-hook-form.">

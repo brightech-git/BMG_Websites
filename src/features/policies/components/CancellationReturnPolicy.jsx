@@ -1,110 +1,89 @@
-import React from "react";
-import {
-  FaTimesCircle,
-  FaExchangeAlt,
-  FaUndo,
-  FaEnvelope,
-  FaWhatsapp,
-  FaPhone,
-} from "react-icons/fa";
-import "./CancellationReturnPolicy.css";
+import { Ban, ClipboardList, PackageX, RotateCcw, XCircle } from 'lucide-react';
+import PolicyLayout, { PolicyList } from './PolicyLayout';
 
-const CancellationReturnPolicy = () => {
-  const orderCancellationList = [
-    "Orders can be cancelled within 2 hours via Email, WhatsApp, Phone",
-    "Cancellation requests after dispatch or for customized products will not be entertained",
-    "For prepaid cancellations, full refund will be issued within 7–10 days",
-  ];
+const nonReturnable = [
+  { title: 'Customised products', desc: 'Made-to-order or personalised items' },
+  { title: 'Used or tampered items', desc: 'Showing signs of use or tampering' },
+  { title: 'Gold-polished items', desc: 'Due to handmade nature and lighting variations' },
+];
 
-  const returnPolicyList = [
-    "Item received is damaged, defective, or incorrect",
-    "Return request must be raised within 48 hours of delivery",
-    "Product should be unused, unworn, unwashed with original tags, invoice, packaging, and certificates",
-  ];
+const steps = [
+  'Contact us with your order ID and product pictures by email or WhatsApp.',
+  'Our team reviews the request and approves the return if eligible.',
+  'A reverse pickup is arranged where available.',
+  'After a quality check, the refund or replacement is processed.',
+];
 
-  const nonReturnableItems = [
-    { title: "Customised Products", desc: "Made-to-order or personalized items" },
-    { title: "Used/Tampered Items", desc: "Showing signs of use or tampering" },
-    { title: "Gold-Polished Items", desc: "Due to handmade nature and lighting variations" },
-  ];
+const sections = [
+  {
+    title: 'Order cancellation',
+    icon: XCircle,
+    content: (
+      <PolicyList
+        items={[
+          'Orders can be cancelled within 2 hours by email, WhatsApp or phone.',
+          'Cancellation requests after dispatch, or for customised products, are not accepted.',
+          'For prepaid cancellations, the full refund is issued within 7–10 days.',
+        ]}
+      />
+    ),
+  },
+  {
+    title: 'Return policy',
+    icon: RotateCcw,
+    content: (
+      <>
+        <p className="m-0 mb-2">A return is accepted when:</p>
+        <PolicyList
+          items={[
+            'The item received is damaged, defective or incorrect.',
+            'The return request is raised within 48 hours of delivery.',
+            'The product is unused, unworn and unwashed, with original tags, invoice, packaging and certificates.',
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    title: 'Non-returnable items',
+    icon: PackageX,
+    content: (
+      <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-3">
+        {nonReturnable.map(({ title, desc }) => (
+          <li key={title} className="rounded-xl border border-black/[0.06] bg-primary-subtle/40 p-3.5">
+            <p className="m-0 flex items-center gap-1.5 text-sm font-semibold text-black">
+              <Ban className="size-3.5 text-primary" strokeWidth={2} aria-hidden="true" />
+              {title}
+            </p>
+            <p className="m-0 mt-1 text-xs font-normal text-black">{desc}</p>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    title: 'Return procedure',
+    icon: ClipboardList,
+    content: (
+      <ol className="m-0 grid list-none gap-3 p-0">
+        {steps.map((step, index) => (
+          <li key={step} className="flex items-start gap-3">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{index + 1}</span>
+            <span className="pt-0.5">{step}</span>
+          </li>
+        ))}
+      </ol>
+    ),
+  },
+];
 
-  const returnProcedureSteps = [
-    "Contact Us with order ID & product pictures via Email or WhatsApp",
-    "Our team will review and approve return if eligible",
-    "Reverse pickup arranged where available",
-    "After quality check, refund/replacement will be processed",
-  ];
-
-  return (
-    <>
-      <div className="crp-wrapper">
-        <h1 className="crp-heading">Cancellation & Return Policy</h1>
-
-        {/* Order Cancellation */}
-        <details className="crp-accordion">
-          <summary>
-            <FaTimesCircle className="crp-icon" />
-            Order Cancellation
-          </summary>
-          <ul className="crp-content">
-            {orderCancellationList.map((item, index) => (
-              <li key={index}>
-
-                {item}
-              </li>
-            ))}
-          </ul>
-        </details>
-
-        {/* Return Policy */}
-        <details className="crp-accordion">
-          <summary>
-            <FaUndo className="crp-icon" />
-            Return Policy
-          </summary>
-          <ul className="crp-content">
-            {returnPolicyList.map((item, index) => (
-              <li key={index}>
-
-                {item}
-              </li>
-            ))}
-          </ul>
-        </details>
-
-        {/* Non-Returnable Items */}
-        <details className="crp-accordion">
-          <summary>
-            <FaTimesCircle className="crp-icon" />
-            Non-Returnable Items
-          </summary>
-          <div className="crp-grid">
-            {nonReturnableItems.map((item, index) => (
-              <div className="crp-box" key={index}>
-                <h5>{item.title}</h5>
-                <p>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </details>
-
-        {/* Return Procedure */}
-        <details className="crp-accordion">
-          <summary>
-            <FaExchangeAlt className="crp-icon" />
-            Return Procedure
-          </summary>
-          <div className="crp-steps">
-            {returnProcedureSteps.map((step, index) => (
-              <div className="crp-step" key={index}>
-                <div className="crp-step-content">{step}</div>
-              </div>
-            ))}
-          </div>
-        </details>
-      </div>
-    </>
-  );
-};
+const CancellationReturnPolicy = () => (
+  <PolicyLayout
+    icon={RotateCcw}
+    title="Cancellation & return policy"
+    intro="When you can cancel an order, which items can be returned, and how a return works."
+    sections={sections}
+  />
+);
 
 export default CancellationReturnPolicy;

@@ -145,7 +145,7 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                 {badgeList.length > 0 && (
                     <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
                         {badgeList.map(({ label: text, tone }) => (
-                            <ShineBadge key={text} tone={tone}>{text}</ShineBadge>
+                            <ShineBadge key={text} tone={tone} blink={tone === "brand"}>{text}</ShineBadge>
                         ))}
                     </div>
                 )}
@@ -153,16 +153,7 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                 {/* Wishlist, share and full-screen, stacked on the right like a jeweller's tray */}
                 <div className="absolute top-3 right-3 flex flex-col gap-2">
                     {actions}
-                    <button
-                        ref={expandButton}
-                        type="button"
-                        aria-label="Open full-screen gallery"
-                        aria-haspopup="dialog"
-                        onClick={openViewer}
-                        className={galleryControl}
-                    >
-                        <Maximize2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+               
                 </div>
 
                 {media.length > 1 && (
@@ -173,7 +164,7 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                             onClick={previous}
                             className={`${galleryControl} absolute top-1/2 left-3 -translate-y-1/2 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100`}
                         >
-                            <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                            <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                             type="button"
@@ -181,7 +172,7 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                             onClick={next}
                             className={`${galleryControl} absolute top-1/2 right-3 -translate-y-1/2 lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100`}
                         >
-                            <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                            <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
 
                         {/* Position dots */}
@@ -191,22 +182,13 @@ export default function ImageGallery({ images = [], videos = [], badges = {}, la
                                     key={`${item.src}-${dot}`}
                                     className={cn(
                                         "h-1.5 rounded-full transition-all duration-300",
-                                        dot === active ? "w-5 bg-black" : "w-1.5 bg-black/25"
+                                        dot === active ? "w-5 bg-white" : "w-1.5 bg-white/50"
                                     )}
                                 />
                             ))}
                         </div>
 
-                        {current.type === "image" && (
-                            <button
-                                type="button"
-                                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                                onClick={() => setPlaying((value) => !value)}
-                                className={`${galleryControl} absolute right-3 bottom-3 size-9`}
-                            >
-                                {playing ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
-                            </button>
-                        )}
+                   
                     </>
                 )}
             </div>

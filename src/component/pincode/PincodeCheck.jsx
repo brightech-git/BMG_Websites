@@ -148,7 +148,7 @@ function PincodeChecker() {
     return (
         <div className="flex flex-col">
             <label className="mb-2 text-sm font-medium text-black">
-                {currentPincode ? "Update Your Delivery Pincode" : "Check Availability of Your Pincode"}
+                {currentPincode ? "Update your delivery PIN code" : "Check delivery to your PIN code"}
             </label>
 
             <div className="mb-2 flex overflow-hidden rounded-control border border-black/15 bg-white focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/25">

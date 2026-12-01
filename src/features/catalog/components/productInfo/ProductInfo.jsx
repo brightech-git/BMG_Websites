@@ -28,8 +28,20 @@ import {
   ArrowRight,
   Heart,
   BadgePercent,
+  BadgeCheck,
+  Diamond,
+  Gift,
+  LockKeyhole,
+  Medal,
+  PackageCheck,
+  Receipt,
+  RotateCcw,
+  ScrollText,
+  Sparkle,
+  Users,
+  Zap,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, PremiumIcon, ShineBadge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import { useSingleProductQuery } from "../../hooks/product/useSingleProductQuery";
@@ -40,6 +52,7 @@ import { useRecentlyViewed } from "../../hooks/recentlyViewed/useRecentlyViewedQ
 import { toast } from "react-toastify";
 
 import ImageGallery from "./ImageGallery";
+import ComboDetail from "./ComboDetail";
 import PriceBreakup from "./PriceBreakUp";
 import Shoprelated from "../../../../components/layouts/Shoprelated";
 import Breadcrumb from "../../../../components/layouts/Breadcrumb";
@@ -2250,44 +2263,14 @@ const ProductInfo = ({
   ].filter(({ value }) => value);
 
   const attributes = [
-    { icon: Scale, label: "Net weight", value: hasWeight && formatWeight(product.NETWT) },
-    { icon: Award, label: "Purity", value: hasPurity && `${product.NEWPURITY || product.PURITY}%` },
-    { icon: Gem, label: "Material", value: hasMaterial && product.MaterialFinish },
-    { icon: Sparkles, label: "Gender", value: hasGender && product.Gender },
+    { icon: Weight, label: "Net weight", value: hasWeight && formatWeight(product.NETWT) },
+    { icon: Medal, label: "Purity", value: hasPurity && `${product.NEWPURITY || product.PURITY}%` },
+    { icon: Sparkle, label: "Finish", value: hasMaterial && product.MaterialFinish },
+    { icon: Users, label: "Made for", value: hasGender && product.Gender },
   ].filter(({ value }) => value);
 
-  return (
-    <div className="bg-primary-subtle/40 px-3 py-5 sm:px-6 sm:py-8">
-
-      <div className="mx-auto max-w-6xl space-y-5 lg:space-y-8">
-        <Breadcrumb />
-
-        {isCombo ? (
-          <ComboProductsShowcase
-            product={product}
-            getEncodedImageUrl={getEncodedImageUrl}
-            navigate={navigate}
-            onAddToCart={handleAddToCart}
-            onBuyNow={handleBuyNow}
-            cartSuccess={cartSuccess}
-            isInCart={isInCart}
-          />
-        ) : (
-          <>
-            <section className="grid items-start gap-5 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:gap-14">
-              {/* Gallery: sticks beside the details on large screens */}
-              <div className="min-w-0 rounded-card border border-black/[0.06] bg-white p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-3 lg:sticky lg:top-[8.5rem]">
-                <ImageGallery
-                  label={product.ITEMNAME || product.SUBITEMNAME || "Product image"}
-                  images={images.map((img) => ({ img }))}
-                  videos={videos.map((video) => ({ video }))}
-                  badges={{
-                    NewArrival: product.NewArrival,
-                    Top_Trending: product.Top_Trending,
-                    discountPercentage: discount,
-                    BestDesign: product.BestDesign === "1" || product.BestDesign === "Y",
-                  }}
-                  actions={
+  // Shared blocks used by both the single-piece and combo layouts.
+  const galleryActions = (
                     <>
                       <button
                         type="button"
@@ -2319,57 +2302,140 @@ const ProductInfo = ({
                         )}
                       </div>
                     </>
-                  }
+  );
+
+  const deliveryCard = isAuthenticated ? (
+
+                  <div className="rounded-card border border-black/[0.06] bg-white p-5 sm:p-6">
+                    <div className="mb-4 flex items-center gap-3">
+                      <PremiumIcon icon={Truck} size="md" />
+                      <div className="min-w-0">
+                        <h2 className="m-0 text-base font-semibold text-black">Delivery</h2>
+                        <p className="m-0 text-xs font-normal text-black">Insured, tracked shipping to your door</p>
+                      </div>
+                    </div>
+                    <PincodeChecker />
+                  </div>
+  ) : null;
+
+  const promiseCard = (
+<div className="rounded-card border border-black/[0.06] bg-[linear-gradient(180deg,white,var(--color-primary-subtle))] p-5 sm:p-6">
+                  <h2 className="m-0 mb-5 text-base font-semibold text-black">The BMG promise</h2>
+                  <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
+                    {[
+                      { icon: Gem, label: "Sterling silver" },
+                      { icon: ShieldCheck, label: "BIS certified" },
+                      { icon: RotateCcw, label: "Easy returns" },
+                      { icon: Gift, label: "Free shipping" },
+                    ].map(({ icon: AssureIcon, label }) => (
+                      <li key={label} className="flex flex-col items-center gap-2.5 text-center">
+                        <PremiumIcon icon={AssureIcon} size="lg" />
+                        <span className="text-xs leading-tight font-medium text-black">{label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+  );
+
+  return (
+    <div className="bg-primary-subtle/40 px-3 py-5 sm:px-6 sm:py-8">
+
+      <div className="mx-auto max-w-6xl space-y-5 lg:space-y-8">
+        <Breadcrumb />
+
+        {isCombo ? (
+          <ComboDetail
+            product={product}
+            getEncodedImageUrl={getEncodedImageUrl}
+            navigate={navigate}
+            onAddToCart={handleAddToCart}
+            onBuyNow={handleBuyNow}
+            cartSuccess={cartSuccess}
+            cartLoading={cartLoading}
+            isInCart={isInCart}
+            cartCount={cartProducts.length}
+            discount={discount}
+            galleryActions={galleryActions}
+            deliveryCard={deliveryCard}
+            promiseCard={promiseCard}
+          />
+        ) : (
+          <>
+            <section className="grid items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] xl:gap-14">
+              {/* Gallery: sticks beside the details on large screens */}
+              <div className="min-w-0 rounded-card border border-black/[0.06] bg-white p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-3 lg:sticky lg:top-[8.5rem]">
+                <ImageGallery
+                  label={product.ITEMNAME || product.SUBITEMNAME || "Product image"}
+                  images={images.map((img) => ({ img }))}
+                  videos={videos.map((video) => ({ video }))}
+                  badges={{
+                    NewArrival: product.NewArrival,
+                    Top_Trending: product.Top_Trending,
+                    discountPercentage: discount,
+                    BestDesign: product.BestDesign === "1" || product.BestDesign === "Y",
+                  }}
+                  actions={galleryActions}
                 />
               </div>
 
               <div className="min-w-0 space-y-4">
-                {/* Price + name */}
-                <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-3xl font-semibold tracking-tight tabular-nums text-black sm:text-[2rem]">
-                      {formatCurrency(getPrice())}
-                    </span>
-                    {discount > 0 && originalPrice > getPrice() && (
-                      <del className="text-base font-light tabular-nums text-black/50">{formatCurrency(originalPrice)}</del>
-                    )}
-                    {discount > 0 && (
-                      <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-sm font-semibold text-success">
-                        {formatNumber(discount, 0)}% off
+                {/* Price, name and actions */}
+                <div className="relative overflow-hidden rounded-card border border-black/[0.06] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-36px_rgb(0_0_0/0.35)] sm:p-6">
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-[color-mix(in_srgb,var(--color-primary)_55%,white)] to-primary" />
+
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      {hasSubCategory && product.ITEMNAME && (
+                        <p className="m-0 mb-1.5 text-[0.6875rem] font-semibold tracking-[0.22em] text-primary uppercase">
+                          {product.SUBITEMNAME}
+                        </p>
+                      )}
+                      <h1 className="m-0 text-2xl leading-tight font-semibold tracking-tight break-words text-black capitalize sm:text-[1.75rem]">
+                        {(product.ITEMNAME || product.SUBITEMNAME || "Jewellery").toLowerCase()}
+                      </h1>
+                    </div>
+                    {hasPurity && (
+                      <span className="flex shrink-0 flex-col items-center gap-1" title="Hallmarked silver">
+                        <PremiumIcon icon={BadgeCheck} tone="silver" size="md" />
+                        <span className="text-[0.625rem] font-semibold tracking-[0.14em] text-black uppercase">Hallmarked</span>
                       </span>
                     )}
                   </div>
-                  <p className="m-0 mt-1 text-xs font-light text-black">MRP inclusive of all taxes</p>
 
-                  <h1 className="m-0 mt-4 text-xl leading-snug font-medium break-words text-black capitalize sm:text-2xl">
-                    {(product.ITEMNAME || product.SUBITEMNAME || "Jewellery").toLowerCase()}
-                  </h1>
-                  {(hasPurity || hasSubCategory) && (
-                    <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-sm text-black">
-                      {hasPurity && (
-                        <span className="inline-flex items-center gap-1.5 font-semibold">
-                          <Gem className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                          Made with pure {product.NEWPURITY || product.PURITY}% silver
-                        </span>
-                      )}
-                      {hasSubCategory && product.ITEMNAME && (
-                        <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-xs font-medium capitalize">{product.SUBITEMNAME.toLowerCase()}</span>
-                      )}
+                  {hasPurity && (
+                    <p className="m-0 mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-black">
+                      <Diamond className="size-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                      Crafted in pure {product.NEWPURITY || product.PURITY}% silver
                     </p>
                   )}
 
+                  <div className="my-5 h-px bg-[linear-gradient(90deg,transparent,rgb(0_0_0/0.1),transparent)]" />
+
+                  <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+                    <span className="text-[2rem] leading-none font-semibold tracking-tight tabular-nums text-black sm:text-4xl">
+                      {formatCurrency(getPrice())}
+                    </span>
+                    {discount > 0 && originalPrice > getPrice() && (
+                      <del className="pb-0.5 text-base font-normal tabular-nums text-black/45">{formatCurrency(originalPrice)}</del>
+                    )}
+                    {discount > 0 && (
+                      <ShineBadge tone="green" blink className="mb-0.5">{formatNumber(discount, 0)}% off</ShineBadge>
+                    )}
+                  </div>
+                  <p className="m-0 mt-1.5 text-xs font-normal text-black">MRP inclusive of all taxes</p>
+
                   {discount > 0 && originalPrice > getPrice() && (
-                    <div className="relative mt-4 overflow-hidden rounded-xl border border-primary/20 bg-[linear-gradient(110deg,color-mix(in_srgb,var(--color-primary)_14%,white),white_55%,color-mix(in_srgb,var(--color-success)_10%,white))] px-4 py-3">
-                      <p className="m-0 flex items-center gap-2 text-sm text-black">
-                        <BadgePercent className="size-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-primary/15 bg-[linear-gradient(110deg,color-mix(in_srgb,var(--color-primary)_10%,white),white_60%)] px-3.5 py-3">
+                      <PremiumIcon icon={BadgePercent} size="sm" className="motion-safe:animate-blink" />
+                      <p className="m-0 text-sm font-normal text-black">
                         You save <strong className="font-semibold">{formatCurrency(originalPrice - getPrice())}</strong> on this piece
                       </p>
                     </div>
                   )}
 
-                  {/* Actions */}
                   <div className="mt-5 grid grid-cols-2 gap-2.5">
                     <Button size="lg" variant="outline" onClick={handleBuyNow} className="w-full">
+                      <Zap strokeWidth={1.75} aria-hidden="true" />
                       Buy now
                     </Button>
                     {isInCart || cartSuccess ? (
@@ -2385,39 +2451,34 @@ const ProductInfo = ({
                       </Button>
                     )}
                   </div>
+
+                  <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-2 p-0 text-center">
+                    {[
+                      { icon: LockKeyhole, label: "Secure checkout" },
+                      { icon: PackageCheck, label: "Insured delivery" },
+                      { icon: RotateCcw, label: "Easy returns" },
+                    ].map(({ icon: TrustIcon, label }) => (
+                      <li key={label} className="flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-black sm:flex-row sm:gap-1.5 sm:text-xs">
+                        <TrustIcon className="size-3.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                {/* Delivery */}
-                {isAuthenticated && (
-                  <div className="overflow-hidden rounded-card border border-black/[0.06] bg-white">
-                    <div className="flex items-stretch">
-                      <h2 className="m-0 flex items-center gap-2 bg-white px-4 py-3 text-base font-semibold text-black sm:px-5">
-                        <Truck className="size-[1.125rem] text-primary" strokeWidth={1.75} aria-hidden="true" />
-                        Delivery
-                      </h2>
-                      <div className="flex flex-1 items-center justify-end rounded-bl-2xl bg-gradient-to-r from-primary/70 to-primary px-4 text-xs font-semibold text-white italic">
-                        Fast, insured shipping
-                      </div>
-                    </div>
-                    <div className="px-4 pt-1 pb-4 sm:px-5">
-                      <PincodeChecker />
-                    </div>
-                  </div>
-                )}
+                {deliveryCard}
 
                 {/* Highlights */}
                 {attributes.length > 0 && (
-                  <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
-                    <h2 className="m-0 mb-3 text-base font-semibold text-black">Highlights</h2>
-                    <dl className="m-0 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-card border border-black/[0.06] bg-white p-5 sm:p-6">
+                    <h2 className="m-0 mb-4 text-base font-semibold text-black">Highlights</h2>
+                    <dl className="m-0 grid grid-cols-2 gap-3">
                       {attributes.map(({ icon: AttributeIcon, label, value }) => (
-                        <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl bg-primary-subtle/50 p-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-sm">
-                            <AttributeIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                          </span>
+                        <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl border border-black/[0.05] bg-[linear-gradient(180deg,white,var(--color-primary-subtle))] p-3">
+                          <PremiumIcon icon={AttributeIcon} tone="silver" size="sm" />
                           <div className="min-w-0">
-                            <dt className="text-[0.6875rem] font-medium tracking-wide text-black uppercase">{label}</dt>
-                            <dd className="m-0 truncate text-sm font-semibold text-black capitalize">{value}</dd>
+                            <dt className="text-[0.625rem] font-semibold tracking-[0.14em] text-black uppercase">{label}</dt>
+                            <dd className="m-0 mt-0.5 text-sm leading-snug font-semibold break-words text-black capitalize">{value}</dd>
                           </div>
                         </div>
                       ))}
@@ -2425,54 +2486,38 @@ const ProductInfo = ({
                   </div>
                 )}
 
-                {/* Assurance */}
-                <div className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-5">
-                  <h2 className="m-0 mb-4 text-base font-semibold text-black">BMG assures you</h2>
-                  <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
-                    {[
-                      { icon: Gem, label: "Sterling silver" },
-                      { icon: ShieldCheck, label: "BIS certified" },
-                      { icon: RefreshCw, label: "30-day returns" },
-                      { icon: Truck, label: "Free shipping" },
-                    ].map(({ icon: AssureIcon, label }) => (
-                      <li key={label} className="flex flex-col items-center gap-2 text-center">
-                        <span className="grid size-12 place-items-center rounded-full bg-primary text-white shadow-[0_8px_18px_-10px_var(--color-primary)] ring-4 ring-primary-subtle">
-                          <AssureIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <span className="text-xs leading-tight font-medium text-black">{label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {promiseCard}
 
                 {/* Description + specifications */}
                 <div className="overflow-hidden rounded-card border border-black/[0.06] bg-white">
-                  <h2 className="m-0 bg-gradient-to-r from-primary-subtle to-white px-4 py-3.5 text-base font-semibold text-black sm:px-5">
-                    Product description
-                  </h2>
-                  <div className="p-4 sm:p-5">
+                  <div className="flex items-center gap-3 border-b border-black/[0.06] px-5 py-4 sm:px-6">
+                    <PremiumIcon icon={ScrollText} tone="silver" size="sm" />
+                    <h2 className="m-0 text-base font-semibold text-black">Product description</h2>
+                  </div>
+                  <div className="px-5 py-5 sm:px-6">
                     {product.Description && product.Description !== "null" && (
                       <>
-                        <p className={cn("m-0 text-sm leading-relaxed font-light break-words whitespace-pre-wrap text-black", !showFullDescription && "line-clamp-3")}>
+                        <p className={cn("m-0 text-[0.9375rem] leading-7 font-normal break-words whitespace-pre-wrap text-black", !showFullDescription && "line-clamp-3")}>
                           {product.Description}
                         </p>
                         {product.Description.length > 160 && (
                           <button
                             type="button"
                             onClick={() => setShowFullDescription((open) => !open)}
-                            className="mt-1 cursor-pointer text-sm font-semibold text-primary hover:underline"
+                            className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-primary hover:underline"
                           >
                             {showFullDescription ? "Show less" : "Show more"}
+                            <ChevronDown className={cn("size-4 transition-transform", showFullDescription && "rotate-180")} aria-hidden="true" />
                           </button>
                         )}
                       </>
                     )}
                     {details.length > 0 && (
-                      <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-black/[0.06] pt-4">
+                      <dl className="m-0 mt-5 divide-y divide-dashed divide-black/10 rounded-xl border border-black/[0.06] px-4">
                         {details.map(({ label, value }) => (
-                          <div key={label} className="min-w-0">
-                            <dt className="text-xs font-light text-black">{label}</dt>
-                            <dd className="m-0 mt-0.5 text-sm font-medium break-words text-black capitalize">{value}</dd>
+                          <div key={label} className="flex items-center justify-between gap-4 py-2.5">
+                            <dt className="text-sm font-normal text-black">{label}</dt>
+                            <dd className="m-0 text-right text-sm font-semibold break-words text-black capitalize">{value}</dd>
                           </div>
                         ))}
                       </dl>
@@ -2484,13 +2529,14 @@ const ProductInfo = ({
                       onClick={() => setShowPriceBreakup((open) => !open)}
                       aria-expanded={showPriceBreakup}
                       aria-controls="product-price-breakdown"
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 bg-transparent px-4 py-3.5 text-left text-base font-semibold text-black transition-colors hover:bg-primary-subtle/40 sm:px-5"
+                      className="flex w-full cursor-pointer items-center gap-3 bg-transparent px-5 py-4 text-left transition-colors hover:bg-primary-subtle/40 sm:px-6"
                     >
-                      Price breakdown
-                      <ChevronDown className={cn("size-4 transition-transform", showPriceBreakup && "rotate-180")} aria-hidden="true" />
+                      <PremiumIcon icon={Receipt} tone="silver" size="sm" />
+                      <span className="flex-1 text-base font-semibold text-black">Price breakdown</span>
+                      <ChevronDown className={cn("size-4 text-black transition-transform", showPriceBreakup && "rotate-180")} aria-hidden="true" />
                     </button>
                     {showPriceBreakup && (
-                      <div id="product-price-breakdown" className="overflow-x-auto px-4 pb-4 sm:px-5">
+                      <div id="product-price-breakdown" className="overflow-x-auto px-5 pb-5 sm:px-6">
                         <PriceBreakup product={product} showPriceBreakup={showPriceBreakup} />
                       </div>
                     )}
@@ -2502,15 +2548,18 @@ const ProductInfo = ({
           </>
         )}
 
-        <section className="rounded-card border border-black/[0.06] bg-white p-4 sm:p-6">
-          <h2 className="m-0 mb-4 flex items-center gap-2 text-lg font-semibold text-black">
-            <Sparkles className="size-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
-            Jewellery care
-          </h2>
-          <ul className="m-0 grid list-none gap-2.5 p-0 text-sm font-light text-black sm:grid-cols-2 lg:grid-cols-3">
+        <section className="rounded-card border border-black/[0.06] bg-white p-5 sm:p-7">
+          <div className="mb-5 flex items-center gap-3">
+            <PremiumIcon icon={Sparkles} size="md" />
+            <div>
+              <h2 className="m-0 text-lg font-semibold text-black">Caring for your silver</h2>
+              <p className="m-0 text-sm font-normal text-black">A few habits keep the shine for years</p>
+            </div>
+          </div>
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {JEWELLERY_CARE_TIPS.map((tip) => (
-              <li key={tip} className="flex items-start gap-2.5 rounded-xl bg-primary-subtle/50 p-3">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <li key={tip} className="flex items-start gap-3 rounded-xl border border-black/[0.05] bg-[linear-gradient(180deg,white,var(--color-primary-subtle))] p-3.5 text-sm leading-relaxed font-normal text-black">
+                <Sparkle className="mt-1 size-3.5 shrink-0 fill-primary text-primary" aria-hidden="true" />
                 {tip}
               </li>
             ))}

@@ -1,140 +1,114 @@
-import React from 'react';
-import { FaTag, FaAward, FaLock, FaMoneyBillWave, FaExchangeAlt, FaInfinity } from 'react-icons/fa';
-import { FaFacebook, FaInstagram, FaTwitter, FaYoutube } from 'react-icons/fa';
-import './WhyChooseUsStyles.css'
+import { Link } from 'react-router-dom';
+import { ArrowRight, BadgeCheck, Coins, Gem, PencilRuler, RotateCcw, ShieldCheck } from 'lucide-react';
+import { PremiumIcon } from '@/components/ui';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-const BMGJewellers = () => {
+const card = 'rounded-card border border-black/[0.06] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]';
+
+const REASONS = [
+  {
+    icon: Coins,
+    title: 'Live-rate pricing',
+    text: "Prices follow the day's silver rate, with weight and making charges shown openly on every piece.",
+  },
+  {
+    icon: BadgeCheck,
+    title: '92.5 BIS hallmarked',
+    text: 'Every jewellery piece is 92.5 sterling silver, carrying the 925 hallmark wherever applicable.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Insured, sealed delivery',
+    text: 'Orders ship fully insured in tamper-proof packaging, and every packing is recorded on video.',
+  },
+  {
+    icon: RotateCcw,
+    title: 'Easy returns',
+    text: 'Received a damaged, defective or wrong piece? Raise a return within 48 hours of delivery.',
+    link: { to: '/cancellation-return-policy', label: 'Return policy' },
+  },
+  {
+    icon: Gem,
+    title: 'Buy-back at live rate',
+    text: 'We buy back our silver based on its purity and the live silver rate on the day.',
+  },
+  {
+    icon: PencilRuler,
+    title: 'Custom designs',
+    text: 'Have something in mind? We make custom orders for jewellery and silver articles.',
+  },
+];
+
+function Eyebrow({ children, className }) {
   return (
-    <>
-   
-      <div className="bmg-jewellers">
-
-
-        {/* Header Section */}
-        <header className="header">
-          <div className="header-content">
-
-
-          </div>
-        </header>
-
-        {/* Benefits Section */}
-        <section className="benefits-section">
-          <div className="container">
-            <div className="section-title">
-              <h2>Why Choose BMG Jewellers?</h2>
-            </div>
-
-            <div className="benefits-grid">
-              <BenefitCard
-                title="Best Price Guarantee"
-                icon={<FaTag />}
-                content={[
-                  "BMG Jewellers provides unparalleled prices across all product ranges and categories for the benefit of our customers. Whether at our showrooms or online store, we offer real-time market-based pricing for gold and silver.",
-                  "Customers are assured of getting valuable returns on their investment when they choose BMG Jewellers for their jewelry needs."
-                ]}
-              />
-
-              <BenefitCard
-                title="Certified Quality"
-                icon={<FaAward />}
-                content={[
-                  "BMG Jewellers is committed to quality, offering BIS 916-hallmarked jewelry that meets strict government standards. Our sophisticated machinery accurately determines the carat value of jewelry through scientific, tamper-proof measurements.",
-                  "Every gold and silver item we sell is BIS Hallmarked, with diamond and platinum jewelry accompanied by authenticity certificates."
-                ]}
-              />
-
-              <BenefitCard
-                title="Secure Shopping"
-                icon={<FaLock />}
-                content={[
-                  "BMG Jewellers provides secured shipping across India with all items fully insured against theft, damage, or loss during transit.",
-                  "Our operations team ensures prompt deliveries with tamper-proof packaging. Each package is sealed with certificates and every packaging activity is video recorded for quality assurance."
-                ]}
-              />
-
-              <BenefitCard
-                title="100% Refund Policy"
-                icon={<FaMoneyBillWave />}
-                content={[
-                  "Customers are protected with a 100% money-back guarantee for issues with product quality, size, or delivery.",
-                  "In rare cases of defects or discrepancies, BMG Jewellers refunds the entire payment including shipping and processing fees directly to your source account."
-                ]}
-              />
-
-              <BenefitCard
-                title="15-Day Return Policy"
-                icon={<FaExchangeAlt />}
-                content={[
-                  "Customer satisfaction is at the heart of BMG Jewellers. If you're not completely satisfied, you can exchange for a different design or return your purchase within 15 days.",
-                  "Our flexible return policy ensures you can shop with complete confidence."
-                ]}
-              />
-
-              <BenefitCard
-                title="Lifetime Exchange"
-                icon={<FaInfinity />}
-                content={[
-                  "Stay current with jewelry trends by exchanging your older pieces at any BMG Jewellers showroom for modern designs at appropriate exchange values.",
-                  "Our lifetime exchange policy allows you to keep your collection fresh and fashionable."
-                ]}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* About Section */}
-        <section className="about-section">
-          <div className="about-overlay">
-            <div className="container">
-              <div className="about-content">
-                <h2>Our Legacy</h2>
-                <p>BMG Jewellers carries forward a rich tradition of jewelry craftsmanship and customer trust. With decades of experience in the jewelry business, we understand the evolving tastes of our customers while maintaining timeless quality standards.</p>
-
-                <div className="stats">
-                  <StatItem number="70+" text="Years in Jewelry Business" />
-                  <StatItem number="50+" text="Showrooms Across India" />
-                  <StatItem number="2000+" text="Skilled Employees" />
-                  <StatItem number="1M+" text="Satisfied Customers" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-
-    
-      </div>
-    </>
+    <p className={cn('m-0 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase', className)}>
+      <span aria-hidden="true" className="h-px w-6 bg-primary" />
+      {children}
+    </p>
   );
-};
+}
 
-// Benefit Card Component
-const BenefitCard = ({ title, icon, content }) => {
-  return (
-    <div className="benefit-card">
-      <div className='card-header-container'>
-        <span className="card-icon">{icon}</span> <span className="card-header-title">{title}</span>
-      </div>
-      <div className="card-body-container">
+const WhyChooseUs = () => (
+  <div className="bg-primary-subtle/40 px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto flex max-w-6xl flex-col gap-12 sm:gap-16">
+      <header className="mx-auto max-w-2xl text-center">
+        <Eyebrow className="justify-center">Why BMG Jewellers</Eyebrow>
+        <h1 className="m-0 mt-3 text-2xl leading-tight font-semibold text-black sm:text-3xl">
+          Silver you can <span className="text-primary">trust</span>, at a price you can see
+        </h1>
+        <p className="m-0 mt-3 text-sm leading-relaxed font-normal text-black sm:text-base">
+          Six simple reasons shoppers in Madurai and across India choose us.
+        </p>
+      </header>
 
-        {content.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+      <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {REASONS.map(({ icon, title, text, link }, index) => (
+          <li
+            key={title}
+            className={cn(
+              card,
+              'group relative flex flex-col overflow-hidden p-6 transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_color-mix(in_srgb,var(--color-primary)_60%,transparent)]'
+            )}
+          >
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100" />
+            <span aria-hidden="true" className="absolute top-5 right-6 text-xs font-semibold tabular-nums text-black/25">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <PremiumIcon icon={icon} tone="silver" size="lg" />
+            <h2 className="m-0 mt-4 text-base font-semibold text-black">{title}</h2>
+            <p className="m-0 mt-1.5 text-sm leading-relaxed font-normal text-black">{text}</p>
+            {link && (
+              <Link to={link.to} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline">
+                {link.label}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            )}
+          </li>
         ))}
-      </div>
+      </ol>
+
+      <section className="relative overflow-hidden rounded-card bg-[linear-gradient(135deg,#111_0%,#1d1d1d_55%,color-mix(in_srgb,var(--color-primary)_55%,#111)_130%)] px-6 py-10 text-center sm:px-12 sm:py-12">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-primary)_35%,transparent),transparent_70%)]"
+        />
+        <div className="relative mx-auto max-w-xl">
+          <h2 className="m-0 text-lg font-semibold text-white sm:text-xl">Find a piece you&apos;ll keep for years</h2>
+          <p className="m-0 mt-2 text-sm font-normal text-white">Browse the collection, or read the answers to common questions first.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/products-page" className={cn(buttonVariants({ glass: true }), 'no-underline')}>
+              Shop the collection
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link to="/faq" className={cn(buttonVariants({ variant: 'glass', glass: true }), 'text-white no-underline')}>
+              Read the FAQs
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
+  </div>
+);
 
-  );
-};
-
-// Stat Item Component
-const StatItem = ({ number, text }) => {
-  return (
-    <div className="stat-item">
-      <h3>{number}</h3>
-      <p>{text}</p>
-    </div>
-  );
-};
-
-export default BMGJewellers;
+export default WhyChooseUs;

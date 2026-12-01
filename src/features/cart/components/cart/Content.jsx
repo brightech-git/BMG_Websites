@@ -1,131 +1,333 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Clock3, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Layers, Minus, LockKeyhole, RotateCcw, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { Button, Dialog, DialogContent, PremiumIcon, ShineBadge } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import { useCart } from '../../hooks/cart/useCartQuery';
 import fallbackImage from '../../../../assets/icons/silverIcon.png';
 import { getProductImages } from '../../../../utils/getProductImages';
 import { formatCurrency, formatNumber, formatWeight } from '../../../../utils/index.js';
 
-const actionClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 font-bold !text-white hover:bg-[var(--brand-hover)] disabled:opacity-50';
+const card = 'rounded-card border border-black/[0.06] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]';
 
-function SectionCard({ children, className = '' }) {
-    return <section className={`rounded-2xl border border-[var(--brand-border)] bg-white shadow-sm ${className}`}>{children}</section>;
+const itemName = (item) => (item.ItemName || item.SUBITEMNAME || item.ITEMNAME || 'Jewellery').toLowerCase();
+const itemPrice = (item) => Number(item.FinalAmount) || Number(item.GrandTotal) || 0;
+const itemMrp = (item) => Number(item.GrandTotal) || 0;
+
+function CheckoutSteps() {
+    const steps = ['Cart', 'Checkout', 'Payment'];
+    return (
+        <ol className="m-0 flex list-none items-center gap-2 p-0 text-xs" aria-label="Checkout progress">
+            {steps.map((step, index) => (
+                <li key={step} className="flex items-center gap-2">
+                    <span className={cn('inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 font-semibold', index === 0 ? 'bg-primary text-white' : 'bg-white text-black ring-1 ring-black/10')}>
+                        <span className={cn('grid size-4 place-items-center rounded-full text-[0.625rem]', index === 0 ? 'bg-white text-primary' : 'bg-black/[0.06] text-black')}>{index + 1}</span>
+                        {step}
+                    </span>
+                    {index < steps.length - 1 && <span aria-hidden="true" className="h-px w-4 bg-black/15 sm:w-8" />}
+                </li>
+            ))}
+        </ol>
+    );
 }
 
-function CartHeader({ itemCount, selectedCount, onSelectAll }) {
-    const allSelected = itemCount > 0 && itemCount === selectedCount;
+function CartHeader({ itemCount }) {
     return (
-        <SectionCard className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-orange-100 text-[var(--brand-hover)]">
-                    <ShoppingBag size={22} aria-hidden="true" />
-                </span>
+                <PremiumIcon icon={ShoppingBag} size="md" />
                 <div>
-                    <h1 className="m-0 text-2xl font-bold sm:text-3xl">Shopping cart</h1>
-                    <p className="text-sm !text-stone-600">{formatNumber(itemCount, 0)} {itemCount === 1 ? 'item' : 'items'} in your cart</p>
+                    <h1 className="m-0 text-base font-semibold text-black">Your cart</h1>
+                    <p className="m-0 text-xs font-normal text-black">
+                        {formatNumber(itemCount, 0)} {itemCount === 1 ? 'piece' : 'pieces'} saved for you
+                    </p>
                 </div>
             </div>
-            {itemCount > 1 && (
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-orange-50 px-3 text-sm font-bold">
-                    <input type="checkbox" checked={allSelected} onChange={onSelectAll}
-                        className="h-4 w-4 shrink-0 accent-[var(--brand-primary)]" />
-                    Select all
-                </label>
-            )}
-        </SectionCard>
-    );
-}
-
-function CartItem({ item, onRemove, onSelect, isSelected, itemLength }) {
-    const name = item.ItemName || item.SUBITEMNAME || item.ITEMNAME || 'Jewellery';
-    const [image] = getProductImages(item.ImagePath, fallbackImage);
-    const productUrl = `/products-page/${item.TAGKEY}`;
-    const price = Number(item.FinalAmount) || Number(item.GrandTotal) || 0;
-    const weight = Number(item.NETWT);
-    return (
-        <article className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-xl border p-3 sm:gap-x-4 sm:p-4 ${isSelected ? 'border-orange-200 bg-orange-50/60' : 'border-stone-200 bg-white'}`}>
-            <Link to={productUrl} className="row-span-2 block overflow-hidden rounded-lg bg-white">
-                <img src={image} alt={name} loading="lazy" className="aspect-square w-16 object-cover sm:w-24" />
-            </Link>
-            <div className="min-w-0">
-                <h3 className="m-0 text-sm font-bold sm:text-base">
-                    <Link to={productUrl} className="break-words hover:text-[var(--brand-primary)]">{name}</Link>
-                </h3>
-                {item.ComboId != null && (
-                    <p className="mt-1 text-xs !text-[var(--brand-hover)]">
-                        Set · {item.ComboName || item.COMBONAME || item.ComboId}
-                    </p>
-                )}
-                {item.TAGNO && <p className="mt-1 break-words text-xs !text-stone-600">Tag {item.TAGNO}</p>}
-                {weight > 0 && <p className="text-xs !text-stone-600">{formatWeight(weight)}</p>}
-            </div>
-            <button type="button" aria-label={`Remove ${name} from cart`} onClick={() => onRemove(item.TAGKEY)}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-orange-100 bg-white text-[var(--brand-hover)] hover:bg-orange-100">
-                <Trash2 size={17} aria-hidden="true" />
-            </button>
-            <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 self-end">
-                <p className="font-bold tabular-nums !text-[var(--brand-hover)]">{formatCurrency(price)}</p>
-                {itemLength > 1 && (
-                    <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-xs font-bold">
-                        <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.TAGKEY)}
-                            aria-label={`Select ${name} for checkout`} className="h-4 w-4 shrink-0 accent-[var(--brand-primary)]" />
-                        Select
-                    </label>
-                )}
-            </div>
-        </article>
-    );
-}
-
-function CartItemsHeader({ selectedCount, totalCount }) {
-    return (
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="m-0 text-lg font-bold">Cart items</h2>
-            <p className="text-sm !text-stone-600">{formatNumber(selectedCount, 0)} of {formatNumber(totalCount, 0)} selected</p>
+            <CheckoutSteps />
         </div>
     );
 }
 
-function OrderSummary({ selectedCount, subtotal, shippingFee, hasShipping, totalAmount, onCheckout }) {
+/**
+ * Round jewel-style selector: an enamel disc with a check when chosen,
+ * a fine ring when not. Works like a checkbox for screen readers.
+ */
+function SelectMark({ checked, mixed = false, onToggle, label, className }) {
+    const on = checked || mixed;
     return (
-        <SectionCard className="p-4 sm:p-5">
-            <h2 className="mb-4 text-lg font-bold">Order summary</h2>
-            <dl className="m-0 space-y-3 text-sm">
-                <div className="flex justify-between gap-3">
-                    <dt>Subtotal</dt>
-                    <dd className="m-0 font-bold tabular-nums">{formatCurrency(subtotal)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                    <dt>Delivery</dt>
-                    <dd className="m-0 text-right font-bold">
-                        {hasShipping ? (shippingFee === 0 ? 'Free' : formatCurrency(shippingFee)) : 'Set your delivery PIN code'}
-                    </dd>
-                </div>
-                <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-[var(--orange-50)] p-3">
-                    <dt className="font-bold">{hasShipping ? 'Total' : 'Subtotal before delivery'}</dt>
-                    <dd className="m-0 text-base font-bold tabular-nums text-[var(--brand-hover)]">
-                        {formatCurrency(hasShipping ? totalAmount : subtotal)}
-                    </dd>
-                </div>
-            </dl>
-            <button type="button" className={`${actionClass} mt-4 w-full`} disabled={selectedCount === 0} onClick={onCheckout}>
-                Proceed to checkout <ArrowRight size={18} aria-hidden="true" />
-            </button>
-            <Link to="/products-page" className="mt-2 flex min-h-11 items-center justify-center font-bold text-[var(--brand-hover)] hover:underline">
-                Continue shopping
+        <button
+            type="button"
+            role="checkbox"
+            aria-checked={mixed ? 'mixed' : checked}
+            aria-label={label}
+            onClick={onToggle}
+            className={cn(
+                'relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:outline-none',
+                on
+                    ? 'bg-[linear-gradient(145deg,color-mix(in_srgb,var(--color-primary)_60%,white)_0%,var(--color-primary)_50%,color-mix(in_srgb,var(--color-primary)_78%,black)_100%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_12px_-4px_var(--color-primary)]'
+                    : 'bg-white text-transparent shadow-[inset_0_1px_2px_rgb(0_0_0/0.08)] ring-[1.5px] ring-black/20 hover:ring-primary',
+                className
+            )}
+        >
+            {on && <span aria-hidden="true" className="pointer-events-none absolute inset-x-[22%] top-[10%] h-[34%] rounded-full bg-gradient-to-b from-white/60 to-transparent" />}
+            {mixed ? (
+                <Minus className="relative size-3.5" strokeWidth={3} aria-hidden="true" />
+            ) : (
+                <Check className={cn('relative size-3.5 transition-transform duration-200', checked ? 'scale-100' : 'scale-0')} strokeWidth={3} aria-hidden="true" />
+            )}
+        </button>
+    );
+}
+
+/** Left accent bar shown on chosen rows. */
+function SelectedBar({ on }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={cn('absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-primary transition-opacity duration-200', on ? 'opacity-100' : 'opacity-0')}
+        />
+    );
+}
+
+function PriceBlock({ price, mrp, size = 'sm' }) {
+    const off = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    return (
+        <div className="text-right">
+            <p className={cn('m-0 font-semibold tabular-nums text-black', size === 'base' ? 'text-base' : 'text-sm')}>{formatCurrency(price)}</p>
+            {off > 0 && (
+                <p className="m-0 flex items-center justify-end gap-1.5 text-xs font-normal">
+                    <del className="tabular-nums text-black/45">{formatCurrency(mrp)}</del>
+                    <span className="font-semibold text-success motion-safe:animate-blink">{off}% off</span>
+                </p>
+            )}
+        </div>
+    );
+}
+
+function ItemMeta({ item }) {
+    const weight = Number(item.NETWT);
+    return (
+        <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-normal text-black">
+            {weight > 0 && <span>{formatWeight(weight)}</span>}
+            {weight > 0 && item.TAGNO && <span aria-hidden="true" className="size-1 rounded-full bg-black/25" />}
+            {item.TAGNO && <span>Tag {item.TAGNO}</span>}
+        </p>
+    );
+}
+
+function RemoveButton({ label, onClick }) {
+    return (
+        <Button
+            variant="ghost"
+            size="icon-sm"
+            glass={false}
+            aria-label={label}
+            onClick={onClick}
+            className="-mt-1 -mr-1 hover:bg-destructive-soft hover:text-destructive"
+        >
+            <Trash2 strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+    );
+}
+
+function CartItem({ item, onRemove, onSelect, isSelected, selectable }) {
+    const name = itemName(item);
+    const [image] = getProductImages(item.ImagePath, fallbackImage);
+    const productUrl = `/products-page/${item.TAGKEY}`;
+
+    return (
+        <li className={cn('relative flex gap-3 px-4 py-4 transition-colors sm:gap-4 sm:px-5', isSelected ? 'bg-white' : 'bg-black/[0.02]')}>
+            {selectable && <SelectedBar on={isSelected} />}
+            {selectable && (
+                <SelectMark checked={isSelected} onToggle={() => onSelect(item.TAGKEY)} label={`Select ${name} for checkout`} className="mt-0.5" />
+            )}
+            <Link to={productUrl} className="relative block size-20 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-primary-subtle/50 sm:size-24">
+                <img src={image} alt={name} loading="lazy" className={cn('size-full object-cover transition-opacity', !isSelected && 'opacity-60')} />
             </Link>
-        </SectionCard>
+
+            <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                        <h3 className="m-0 text-sm font-semibold text-black capitalize">
+                            <Link to={productUrl} className="line-clamp-2 break-words text-black no-underline hover:text-primary">{name}</Link>
+                        </h3>
+                        <ItemMeta item={item} />
+                    </div>
+                    <RemoveButton label={`Remove ${name} from cart`} onClick={() => onRemove([item.TAGKEY])} />
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
+                        <Truck className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        Ships insured
+                    </span>
+                    <PriceBlock price={itemPrice(item)} mrp={itemMrp(item)} />
+                </div>
+            </div>
+        </li>
+    );
+}
+
+/**
+ * A combo is one box: one selector and one remove for the whole set,
+ * the pieces listed inside, and the combo total at the foot.
+ */
+function ComboCartGroup({ group, onRemove, onSelect, isSelected, selectable }) {
+    const { items, name } = group;
+    const price = items.reduce((sum, item) => sum + itemPrice(item), 0);
+    const mrp = items.reduce((sum, item) => sum + itemMrp(item), 0);
+    const weight = items.reduce((sum, item) => sum + (Number(item.NETWT) || 0), 0);
+    const title = name || 'Combo set';
+    const keys = items.map((item) => item.TAGKEY);
+
+    return (
+        <li className={cn('relative px-4 py-4 transition-colors sm:px-5', isSelected ? 'bg-white' : 'bg-black/[0.02]')}>
+            {selectable && <SelectedBar on={isSelected} />}
+            <div
+                className={cn(
+                    'overflow-hidden rounded-xl border transition-all duration-200',
+                    isSelected
+                        ? 'border-[color-mix(in_srgb,var(--color-primary)_35%,transparent)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_10%,transparent),0_10px_24px_-18px_var(--color-primary)]'
+                        : 'border-black/10'
+                )}
+            >
+                <div className="flex items-center gap-3 border-b border-black/[0.06] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--color-primary)_9%,white),white_70%)] px-3.5 py-3">
+                    {selectable && <SelectMark checked={isSelected} onToggle={() => onSelect(keys[0])} label={`Select ${title} combo for checkout`} />}
+                    <div className="min-w-0 flex-1">
+                        <ShineBadge tone="green" icon={Layers} className="mb-1 h-5 px-2 text-[0.625rem]">
+                            Combo
+                        </ShineBadge>
+                        <h3 className="m-0 truncate text-sm font-semibold text-black capitalize">{title.toLowerCase()}</h3>
+                        <p className="m-0 text-xs font-normal text-black">
+                            {formatNumber(items.length, 0)} pieces{weight > 0 ? ` · ${formatWeight(weight)}` : ''} · bought together
+                        </p>
+                    </div>
+                    <RemoveButton label={`Remove ${title} combo from cart`} onClick={() => onRemove(keys)} />
+                </div>
+
+                <ul className={cn('m-0 list-none divide-y divide-dashed divide-black/10 p-0', !isSelected && 'opacity-70')}>
+                    {items.map((item, index) => {
+                        const piece = itemName(item);
+                        const [image] = getProductImages(item.ImagePath, fallbackImage);
+                        const productUrl = `/products-page/${item.TAGKEY}`;
+                        return (
+                            <li key={item.TAGKEY} className="flex items-center gap-3 px-3.5 py-3">
+                                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-subtle text-[0.625rem] font-semibold text-black">
+                                    {index + 1}
+                                </span>
+                                <Link to={productUrl} className="block size-14 shrink-0 overflow-hidden rounded-lg border border-black/[0.06] bg-primary-subtle/50 sm:size-16">
+                                    <img src={image} alt={piece} loading="lazy" className="size-full object-cover" />
+                                </Link>
+                                <div className="min-w-0 flex-1">
+                                    <Link to={productUrl} className="line-clamp-2 text-sm font-normal break-words text-black capitalize no-underline hover:text-primary">
+                                        {piece}
+                                    </Link>
+                                    <ItemMeta item={item} />
+                                </div>
+                                <p className="m-0 shrink-0 text-sm font-normal tabular-nums text-black">{formatCurrency(itemPrice(item))}</p>
+                            </li>
+                        );
+                    })}
+                </ul>
+
+                <div className="flex flex-wrap items-end justify-between gap-2 border-t border-black/[0.06] bg-primary-subtle/30 px-3.5 py-3">
+                    <div>
+                        <p className="m-0 text-xs font-semibold text-black">Combo price</p>
+                        <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
+                            <Truck className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            Ships insured
+                        </span>
+                    </div>
+                    <PriceBlock price={price} mrp={mrp} size="base" />
+                </div>
+            </div>
+        </li>
+    );
+}
+
+function OrderSummary({ selectedCount, subtotal, savings, shippingFee, hasShipping, totalAmount, onCheckout }) {
+    return (
+        <section className={cn(card, 'relative overflow-hidden')} aria-labelledby="cart-summary-title">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-[color-mix(in_srgb,var(--color-primary)_55%,white)] to-primary" />
+            <div className="p-4">
+                <h2 id="cart-summary-title" className=" text-base font-semibold text-black">Order summary</h2>
+                <p className="m-0 mt-0.5 text-xs font-normal text-black">
+                    {formatNumber(selectedCount, 0)} {selectedCount === 1 ? 'piece' : 'pieces'} selected
+                </p>
+
+                <dl className="m-0 mt-4 space-y-2.5 text-sm">
+                    <div className="flex justify-between gap-3">
+                        <dt className="font-normal text-black">Subtotal</dt>
+                        <dd className="m-0 font-semibold tabular-nums text-black">{formatCurrency(subtotal)}</dd>
+                    </div>
+                    {savings > 0 && (
+                        <div className="flex justify-between gap-3">
+                            <dt className="font-normal text-black">Savings</dt>
+                            <dd className="m-0 font-semibold tabular-nums text-success">− {formatCurrency(savings)}</dd>
+                        </div>
+                    )}
+                    <div className="flex justify-between gap-3">
+                        <dt className="font-normal text-black">Delivery</dt>
+                        <dd className={cn('m-0 text-right font-semibold', hasShipping && shippingFee === 0 ? 'text-success' : 'text-black')}>
+                            {hasShipping ? (shippingFee === 0 ? 'Free' : formatCurrency(shippingFee)) : <span className="text-xs font-normal">Calculated at checkout</span>}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div className="my-4 h-px bg-[linear-gradient(90deg,transparent,rgb(0_0_0/0.12),transparent)]" />
+
+                <div className="flex items-end justify-between gap-3">
+                    <div>
+                        <p className="m-0 text-sm font-semibold text-black">{hasShipping ? 'Total' : 'Subtotal'}</p>
+                        <p className="m-0 text-xs font-normal text-black">Inclusive of all taxes</p>
+                    </div>
+                    <p className="m-0 text-base font-semibold tabular-nums text-black">{formatCurrency(hasShipping ? totalAmount : subtotal)}</p>
+                </div>
+
+                {savings > 0 && (
+                    <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-success/20 bg-success/[0.06] px-3 py-2.5">
+                        <BadgePercent className="size-4 shrink-0 text-success motion-safe:animate-blink" strokeWidth={1.75} aria-hidden="true" />
+                        <p className="m-0 text-xs font-normal text-black">
+                            You're saving <strong className="font-semibold">{formatCurrency(savings)}</strong> on this order
+                        </p>
+                    </div>
+                )}
+
+                <Button block className="mt-4 h-12 group" disabled={selectedCount === 0} onClick={onCheckout}>
+                    <LockKeyhole strokeWidth={1.75} aria-hidden="true" />
+                    Checkout securely
+                    <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Button>
+                <Link to="/products-page" className="mt-2 flex items-center justify-center gap-1.5 text-sm font-semibold text-black no-underline hover:text-primary">
+                    <ArrowLeft className="size-4" aria-hidden="true" />
+                    Continue shopping
+                </Link>
+            </div>
+
+            <ul className="m-0 grid list-none gap-2.5 border-t border-black/[0.06] bg-[linear-gradient(180deg,white,var(--color-primary-subtle))] p-2 text-xs font-normal text-black">
+                {[
+                    { icon: ShieldCheck, text: 'BIS hallmarked 92.5 sterling silver' },
+                    { icon: LockKeyhole, text: 'Secure, encrypted payments' },
+                   // { icon: RotateCcw, text: '30-day easy returns' },
+                ].map(({ icon: TrustIcon, text }) => (
+                    <li key={text} className="flex items-center text-[10px] gap-2.5">
+                        <PremiumIcon icon={TrustIcon} tone="silver" size="sm" className="size-5" />
+                        {text}
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
 
 function SkeletonCartLoading() {
     return (
-        <div aria-busy="true" className="bg-[var(--orange-50)] px-3 py-5 sm:px-6 sm:py-8">
+        <div aria-busy="true" className="bg-primary-subtle/40 px-3 py-5 sm:px-6 sm:py-8">
             <span className="sr-only">Loading cart</span>
-            <div aria-hidden="true" className="mx-auto grid max-w-7xl gap-4 motion-safe:animate-pulse lg:grid-cols-3">
-                <div className="h-24 rounded-2xl bg-orange-100 lg:col-span-3" />
-                <div className="h-56 rounded-2xl bg-orange-100 lg:col-span-2" />
-                <div className="h-48 rounded-2xl bg-orange-100" />
+            <div aria-hidden="true" className="mx-auto grid max-w-6xl gap-5 motion-safe:animate-pulse lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="h-14 rounded-card bg-primary-subtle lg:col-span-2" />
+                <div className="h-72 rounded-card bg-primary-subtle" />
+                <div className="h-80 rounded-card bg-primary-subtle" />
             </div>
         </div>
     );
@@ -133,187 +335,46 @@ function SkeletonCartLoading() {
 
 function EmptyCart({ onContinueShopping, error }) {
     return (
-        <div className="bg-[var(--orange-50)] px-3 py-6 sm:px-6 sm:py-10">
-            <SectionCard className="mx-auto max-w-2xl px-4 py-12 text-center">
-                <ShoppingBag size={30} className="mx-auto mb-3 text-[var(--brand-primary)]" aria-hidden="true" />
-                <h1 className="mb-2 text-2xl font-bold">{error ? 'Cart unavailable' : 'Your cart is empty'}</h1>
-                <p className="text-sm !text-stone-600">{error ? 'Please try again later.' : 'Explore the collection and add jewellery you love.'}</p>
-                <button type="button" className={`${actionClass} mt-5`} onClick={onContinueShopping}>Browse jewellery</button>
-            </SectionCard>
+        <div className="bg-primary-subtle/40 px-3 py-10 sm:px-6 sm:py-16">
+            <section className={cn(card, 'mx-auto flex max-w-md flex-col items-center px-6 py-12 text-center')}>
+                <PremiumIcon icon={ShoppingBag} size="lg" />
+                <h1 className="m-0 mt-5 text-base font-semibold text-black">{error ? 'Cart unavailable' : 'Your cart is empty'}</h1>
+                <p className="m-0 mt-1 max-w-xs text-sm font-normal text-black">
+                    {error ? 'We could not load your cart. Please try again in a moment.' : 'Explore the collection and add the silver pieces you love.'}
+                </p>
+                <Button className="mt-6" onClick={onContinueShopping}>
+                    Browse jewellery
+                    <ArrowRight aria-hidden="true" />
+                </Button>
+            </section>
         </div>
     );
 }
 
-const DeleteConfirmationModal = ({
-    open,
-    onCancel,
-    onConfirm,
-}) => {
-    if (!open) return null;
-
+function DeleteConfirmationModal({ open, count = 1, onCancel, onConfirm }) {
+    const combo = count > 1;
     return (
-        <div
-            className="
-                fixed
-                inset-0
-                z-[100]
-                flex
-                items-center
-                justify-center
-                bg-black/40
-                backdrop-blur-[3px]
-                p-4
-            "
-            onClick={onCancel}
-        >
-            <div
-                className="
-                    w-full
-                    max-w-sm
-                    bg-white
-                    rounded-3xl
-                    border
-                    border-[var(--brand-border)]
-                    shadow-[0_20px_60px_rgba(0,0,0,0.18)]
-                    overflow-hidden
-                    animate-scale-in
-                "
-                onClick={(event) =>
-                    event.stopPropagation()
+        <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
+            <DialogContent
+                title={combo ? 'Remove this combo?' : 'Remove this piece?'}
+                description={
+                    combo
+                        ? `All ${count} pieces of the combo will be taken out of your cart. You can add it again any time.`
+                        : 'It will be taken out of your cart. You can add it again any time.'
                 }
+                className="max-w-sm"
             >
-                {/* Header */}
-                <div
-                    className="
-                        relative
-                        overflow-hidden
-                        px-5
-                        py-5
-                        bg-gradient-to-br
-                        from-[var(--orange-50)]
-                        to-white
-                        border-b
-                        border-[var(--brand-border)]
-                    "
-                >
-                    <div
-                        className="
-                            absolute
-                            -right-8
-                            -top-8
-                            w-24
-                            h-24
-                            rounded-full
-                            bg-red-500/5
-                            blur-2xl
-                        "
-                    />
-
-                    <div className="relative flex items-start gap-3">
-                        <div
-                            className="
-                                w-11
-                                h-11
-                                rounded-2xl
-                                bg-red-50
-                                border
-                                border-red-100
-                                text-red-600
-                                flex
-                                items-center
-                                justify-center
-                                shrink-0
-                            "
-                        >
-                            <Trash2 className="w-5 h-5" />
-                        </div>
-
-                        <div>
-                            <h3
-                                className="
-                                    text-[16px]
-                                    font-bold
-                                    text-[var(--primary-text-color)]
-                                "
-                            >
-                                Remove Item
-                            </h3>
-
-                            <p
-                                className="
-                                    text-[11px]
-                                    text-stone-600
-                                    mt-0.5
-                                "
-                            >
-                                This action cannot be undone
-                            </p>
-                        </div>
-                    </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                    <Button variant="outline" onClick={onCancel}>Keep it</Button>
+                    <Button variant="destructive" onClick={onConfirm}>
+                        <Trash2 strokeWidth={1.75} aria-hidden="true" />
+                        Remove
+                    </Button>
                 </div>
-
-                {/* Body */}
-                <div className="p-5">
-                    <p
-                        className="
-                            text-[13px]
-                            leading-6
-                            text-stone-700
-                        "
-                    >
-                        Are you sure you want to remove this
-                        item from your cart?
-                    </p>
-
-                    <div className="flex gap-2.5 mt-6">
-                        <button
-                            type="button"
-                            onClick={onCancel}
-                            className="
-                                flex-1
-                                h-11
-                                rounded-xl
-                                bg-[var(--orange-50)]
-                                border
-                                border-stone-200
-                                text-stone-700
-                                text-[13px]
-                                font-semibold
-                                hover:bg-stone-100
-                                transition-all
-                            "
-                        >
-                            Cancel
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={onConfirm}
-                            className="
-                                flex-1
-                                h-11
-                                rounded-xl
-                                bg-gradient-to-r
-                                from-red-500
-                                to-red-600
-                                text-white
-                                text-[13px]
-                                font-semibold
-                                shadow-lg
-                                shadow-red-100
-                                hover:shadow-red-200
-                                transition-all
-                            "
-                        >
-                            Remove Item
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+            </DialogContent>
+        </Dialog>
     );
-};
-
+}
 
 /* =========================================================
    CART PAGE
@@ -344,6 +405,9 @@ const Cart = () => {
         setDeleteSno,
     ] = useState(null);
 
+    // Long carts show the first few items and fold the rest, instead of a scroll box.
+    const [showAllItems, setShowAllItems] = useState(false);
+
 
     /* =====================================================
        CART DATA
@@ -371,6 +435,28 @@ const Cart = () => {
             productsInCart,
             selectedItems,
         ]);
+
+    /* Singles stay as rows; pieces sharing a ComboId become one combo box. */
+    const cartGroups = useMemo(() => {
+        const groups = [];
+        const combos = new Map();
+        productsInCart.forEach((item) => {
+            if (item.ComboId == null) {
+                groups.push({ type: 'single', key: `p-${item.TAGKEY}`, items: [item] });
+                return;
+            }
+            const id = String(item.ComboId);
+            if (!combos.has(id)) {
+                const group = { type: 'combo', key: `c-${id}`, name: item.ComboName || item.COMBONAME || '', items: [] };
+                combos.set(id, group);
+                groups.push(group);
+            }
+            combos.get(id).items.push(item);
+        });
+        return groups;
+    }, [productsInCart]);
+
+    const isGroupSelected = (group) => group.items.every((item) => selectedItems.includes(item.TAGKEY));
 
     /* =====================================================
        SELECT ITEM
@@ -501,6 +587,11 @@ const Cart = () => {
         }, [
             selectedItemsData,
         ]);
+
+    const savings = useMemo(
+        () => selectedItemsData.reduce((sum, item) => sum + Math.max(0, itemMrp(item) - itemPrice(item)), 0),
+        [selectedItemsData]
+    );
 
     const shippingFee = Number(cartDetails?.shipping?.totalAmount) || 0;
 
@@ -638,18 +729,15 @@ const Cart = () => {
     ===================================================== */
 
     const handleDeleteClick = (
-        tagKey
+        tagKeys
     ) => {
-        setDeleteSno(tagKey);
+        setDeleteSno(tagKeys);
         setShowDeleteModal(true);
     };
 
     const confirmDelete = () => {
-        if (deleteSno) {
-            deleteCart.mutate(
-                deleteSno
-            );
-        }
+        const keys = deleteSno || [];
+        keys.forEach((key) => deleteCart.mutate(key));
 
         setShowDeleteModal(false);
         setDeleteSno(null);
@@ -658,7 +746,7 @@ const Cart = () => {
         setSelectedItems((prev) =>
             prev.filter(
                 (key) =>
-                    key !== deleteSno
+                    !keys.includes(key)
             )
         );
     };
@@ -703,164 +791,111 @@ const Cart = () => {
        MAIN PAGE
     ===================================================== */
 
+    const allSelected = productsInCart.length > 0 && selectedItemsData.length === productsInCart.length;
+    const someSelected = selectedItemsData.length > 0 && !allSelected;
+    const selectable = cartGroups.length > 1;
+    const selectedGroupCount = cartGroups.filter(isGroupSelected).length;
+    const PREVIEW_COUNT = 4;
+    const foldable = cartGroups.length > PREVIEW_COUNT + 1;
+    const visibleGroups = foldable && !showAllItems ? cartGroups.slice(0, PREVIEW_COUNT) : cartGroups;
+    const hiddenCount = cartGroups.length - PREVIEW_COUNT;
+
     return (
-        <div
-            className="
-                min-h-screen
-                bg-[var(--orange-50)]
-                px-3
-                sm:px-6
-                py-5
-                sm:py-8
-            "
-        >
-            <div
-                className="
-                    max-w-7xl
-                    mx-auto
-                    space-y-4
-                    sm:space-y-5
-                "
-            >
-                {/* =================================================
-                    HEADER
-                ================================================= */}
+        <div className="min-h-screen bg-primary-subtle/40 px-3 pt-5 pb-28 sm:px-6 sm:pt-8 lg:pb-12">
+            <div className="mx-auto max-w-6xl space-y-5">
+                <CartHeader itemCount={productsInCart.length} />
 
-                <CartHeader
-                    itemCount={
-                        productsInCart.length
-                    }
-                    selectedCount={
-                        selectedItemsData.length
-                    }
-                    onSelectAll={
-                        handleSelectAll
-                    }
-                />
+                <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <section className={cn(card, 'overflow-hidden')} aria-label="Cart items">
+                        <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 sm:px-5">
+                            {selectable ? (
+                                <div className="flex items-center gap-2.5">
+                                    <SelectMark checked={allSelected} mixed={someSelected} onToggle={handleSelectAll} label="Select all items" />
+                                    <button type="button" onClick={handleSelectAll} className="cursor-pointer bg-transparent p-0 text-sm font-semibold text-black">
+                                        Select all
+                                    </button>
+                                </div>
+                            ) : (
+                                <p className="m-0 text-sm font-semibold text-black">Items</p>
+                            )}
+                            <p className="m-0 text-xs font-normal text-black">
+                                {formatNumber(selectedGroupCount, 0)} of {formatNumber(cartGroups.length, 0)} selected
+                            </p>
+                        </div>
 
-                {/* =================================================
-                    MAIN CONTENT
-                ================================================= */}
+                        <ul className="m-0 list-none divide-y divide-black/[0.06] p-0">
+                            {visibleGroups.map((group) =>
+                                group.type === 'combo' ? (
+                                    <ComboCartGroup
+                                        key={group.key}
+                                        group={group}
+                                        onRemove={handleDeleteClick}
+                                        onSelect={handleSelectItem}
+                                        isSelected={isGroupSelected(group)}
+                                        selectable={selectable}
+                                    />
+                                ) : (
+                                    <CartItem
+                                        key={group.key}
+                                        item={group.items[0]}
+                                        onRemove={handleDeleteClick}
+                                        onSelect={handleSelectItem}
+                                        isSelected={isGroupSelected(group)}
+                                        selectable={selectable}
+                                    />
+                                )
+                            )}
+                        </ul>
 
-                <div
-                    className="
-                        grid
-                        lg:grid-cols-3
-                        gap-4
-                        sm:gap-5
-                        items-start
-                    "
-                >
-                    {/* =================================================
-                        CART ITEMS
-                    ================================================= */}
-
-                    <div className="lg:col-span-2">
-                        <SectionCard className="p-3 sm:p-4">
-                            <CartItemsHeader
-                                selectedCount={
-                                    selectedItemsData.length
-                                }
-                                totalCount={
-                                    productsInCart.length
-                                }
-                            />
-
-                            <div className="space-y-2.5">
-                                {productsInCart.map(
-                                    (item) => (
-                                        <CartItem
-                                            key={
-                                                item.TAGKEY
-                                            }
-                                            item={
-                                                item
-                                            }
-                                            onRemove={
-                                                handleDeleteClick
-                                            }
-                                            onSelect={
-                                                handleSelectItem
-                                            }
-                                            isSelected={selectedItems.includes(
-                                                item.TAGKEY
-                                            )}
-                                            itemLength={
-                                                cartDetails?.totalItems ??
-                                                productsInCart.length
-                                            }
-                                        />
-                                    )
-                                )}
+                        {foldable && (
+                            <div className="border-t border-black/[0.06] px-4 py-3 sm:px-5">
+                                <button
+                                    type="button"
+                                    aria-expanded={showAllItems}
+                                    onClick={() => setShowAllItems((open) => !open)}
+                                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-dashed border-black/15 bg-white py-2.5 text-xs font-semibold text-black transition-colors hover:border-primary hover:bg-primary-subtle/50"
+                                >
+                                    {showAllItems
+                                        ? 'Show fewer items'
+                                        : `Show ${formatNumber(hiddenCount, 0)} more ${hiddenCount === 1 ? 'item' : 'items'}`}
+                                    <ChevronDown className={cn('size-3.5 transition-transform duration-200', showAllItems && 'rotate-180')} strokeWidth={2} aria-hidden="true" />
+                                </button>
                             </div>
+                        )}
 
-                            {/* Bottom hint */}
-                            <div
-                                className="
-                                    mt-4
-                                    pt-3
-                                    border-t
-                                    border-[var(--brand-border)]
-                                    flex
-                                    items-center
-                                    gap-2
-                                    text-[10px]
-                                    sm:text-[11px]
-                                    text-stone-600
-                                "
-                            >
-                                <Clock3 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                        <p className="m-0 flex items-center gap-2 border-t border-black/[0.06] bg-primary-subtle/40 px-4 py-3 text-xs font-normal text-black sm:px-5">
+                            <Clock3 className="size-3.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                            Only selected items go to checkout. A combo is chosen and removed as one set.
+                        </p>
+                    </section>
 
-                                Selected items will be included
-                                in your checkout.
-                            </div>
-                        </SectionCard>
-                    </div>
-
-                    {/* =================================================
-                        SUMMARY
-                    ================================================= */}
-
-                    <div className="lg:col-span-1">
+                    <div className="lg:sticky lg:top-[8.5rem]">
                         <OrderSummary
-                            selectedCount={
-                                selectedItemsData.length
-                            }
-                            subtotal={
-                                subtotal
-                            }
-                            shippingFee={
-                                shippingFee
-                            }
-                            hasShipping={
-                                hasShipping
-                            }
-                            totalAmount={
-                                totalAmount
-                            }
-                            onCheckout={
-                                handleCheckout
-                            }
+                            selectedCount={selectedItemsData.length}
+                            subtotal={subtotal}
+                            savings={savings}
+                            shippingFee={shippingFee}
+                            hasShipping={hasShipping}
+                            totalAmount={totalAmount}
+                            onCheckout={handleCheckout}
                         />
                     </div>
                 </div>
             </div>
 
-            {/* =================================================
-                DELETE MODAL
-            ================================================= */}
+            {/* Phone checkout bar */}
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-black/[0.06] bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.2)] backdrop-blur lg:hidden">
+                <div className="mr-auto">
+                    <p className="m-0 text-xs font-normal text-black">{hasShipping ? 'Total' : 'Subtotal'} · {formatNumber(selectedItemsData.length, 0)} selected</p>
+                    <p className="m-0 text-base font-semibold tabular-nums text-black">{formatCurrency(hasShipping ? totalAmount : subtotal)}</p>
+                </div>
+                <Button disabled={selectedItemsData.length === 0} onClick={handleCheckout}>
+                    <LockKeyhole strokeWidth={1.75} aria-hidden="true" />
+                    Checkout
+                </Button>
+            </div>
 
-            <DeleteConfirmationModal
-                open={
-                    showDeleteModal
-                }
-                onCancel={
-                    cancelDelete
-                }
-                onConfirm={
-                    confirmDelete
-                }
-            />
+            <DeleteConfirmationModal open={showDeleteModal} count={deleteSno?.length ?? 1} onCancel={cancelDelete} onConfirm={confirmDelete} />
         </div>
     );
 };

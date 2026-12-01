@@ -18,3 +18,4 @@ export { Accordion } from "./accordion";
 export { Badge, badgeVariants, Alert, Spinner, Skeleton, EmptyState, Card, CardHeader, CardContent } from "./feedback";
 export { PasswordStrength } from "./password-strength";
 export { DefaultBadge, VerifiedBadge, ShineBadge } from "./default-badge";
+export { PremiumIcon } from "./premium-icon";

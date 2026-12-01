@@ -49,7 +49,7 @@ function ProgressStepper({ currentStep, onStepChange, disabled }) {
                 className={cn(
                   "grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors sm:size-9",
                   active && "bg-primary text-white shadow-[0_6px_16px_-6px_var(--color-primary)] ring-4 ring-primary/15",
-                  complete && "bg-black text-white",
+                  complete && "bg-green-600 text-white",
                   !active && !complete && "border border-black/15 bg-white text-black"
                 )}
               >
@@ -62,8 +62,8 @@ function ProgressStepper({ currentStep, onStepChange, disabled }) {
               <span className={cn("text-xs text-black sm:hidden", active ? "font-semibold" : "font-light")}>{label}</span>
             </Tag>
             {step < STEPS.length && (
-              <span aria-hidden="true" className="mx-2 h-px flex-1 sm:mx-4">
-                <span className={cn("block h-full", complete ? "bg-black" : "bg-black/10")} />
+              <span aria-hidden="true" className="mx-2 h-[2px] flex-1 sm:mx-6 ">
+                <span className={cn("block h-full", complete ? "bg-green-600" : "bg-black/10")} />
               </span>
             )}
           </li>
@@ -81,15 +81,37 @@ function getShippingDisplay({ shippingFee, hasPincode, isLoading, isUnavailable,
   return shippingFee === 0 ? "Free" : formatCurrency(shippingFee);
 }
 
-function ItemList({ items, large = false }) {
+const REVIEW_PREVIEW_COUNT = 3;
+
+/** Opens or folds a long item list, so it never needs its own scroll. */
+function ShowMoreButton({ expanded, hiddenCount, onToggle }) {
   return (
-    <ul className={cn("m-0 list-none divide-y divide-black/[0.06] p-0", !large && "max-h-72 overflow-y-auto pr-1")}>
-      {items.map((item, index) => {
+    <button
+      type="button"
+      aria-expanded={expanded}
+      onClick={onToggle}
+      className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-dashed border-black/15 bg-white py-2.5 text-xs font-semibold text-black transition-colors hover:border-primary hover:bg-primary-subtle/50"
+    >
+      {expanded ? "Show fewer items" : `Show ${hiddenCount} more ${hiddenCount === 1 ? "item" : "items"}`}
+      <ChevronDown className={cn("size-3.5 transition-transform duration-200", expanded && "rotate-180")} strokeWidth={2} aria-hidden="true" />
+    </button>
+  );
+}
+
+function ItemList({ items, large = false }) {
+  const [expanded, setExpanded] = useState(false);
+  // The review step shows a few pieces and folds the rest; the side summary scrolls inside its own short box.
+  const foldable = large && items.length > REVIEW_PREVIEW_COUNT + 1;
+  const shown = foldable && !expanded ? items.slice(0, REVIEW_PREVIEW_COUNT) : items;
+  return (
+    <>
+    <ul className={cn("m-0 list-none divide-y divide-black/[0.06] p-0", !large && "premium-scroll max-h-72 pr-2")}>
+      {shown.map((item, index) => {
         const name = item.productName || item.name || item.itemName || "Jewellery";
         const weight = Number(item.netWt ?? item.weight);
         const qty = Number(item.quantity) || 1;
         return (
-          <li key={item.productId || item.sno || index} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+          <li key={item.productId || item.sno || index} className="flex items-center gap-3 py-3">
             <span className="relative shrink-0">
               <img
                 src={getImage(item.imagePath || item.image, fallbackImage)}
@@ -116,6 +138,10 @@ function ItemList({ items, large = false }) {
         );
       })}
     </ul>
+    {foldable && (
+      <ShowMoreButton expanded={expanded} hiddenCount={items.length - REVIEW_PREVIEW_COUNT} onToggle={() => setExpanded((open) => !open)} />
+    )}
+    </>
   );
 }
 
@@ -394,14 +420,15 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
             return;
           }
 
-          if (paymentMode === "ONLINE") {
-            navigate(`/payment/${response.orderId}`, {
-              state: { orderPayload, paymentMode, paymentType, isOnlinePayment: true },
-            });
-          } else {
+          if (paymentMode === "COD") {
+          
             toast.success("Order placed successfully!");
             navigate(`/payment-success?orderId=${response.orderId}&mode=cod`, {
               state: { orderPayload },
+            });
+          } else {
+            navigate(`/payment/${response.orderId}`, {
+              state: { orderPayload, paymentMode, paymentType, isOnlinePayment: true },
             });
           }
         },

@@ -74,8 +74,8 @@ const DropdownLevel = ({ items, go, level, anchorRect }) => {
                     >
                         <button
                             onClick={() => go(buildLink(item.link))}
-                            className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-[12px] sm:text-[14px] font-medium text-left transition-colors duration-150 bg-transparent border-none cursor-pointer ${
-                                isHovered ? "bg-orange-50 text-orange-700" : "text-stone-700 hover:bg-stone-50 hover:text-orange-700"
+                            className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 text-[12px] sm:text-[12px] text-left transition-colors duration-150 bg-transparent border-none cursor-pointer ${
+                                isHovered ? "bg-orange-50 text-primary" : "text-stone-700 hover:bg-stone-50 hover:text-primary"
                             }`}
                         >
                             <span>{item.label}</span>
@@ -147,7 +147,7 @@ export const ProductFiltersNav = ({ headers = [], isLoading = false }) => {
                     >
                         <button
                             onClick={() => go(buildLink(header.link))}
-                            className="relative flex items-center gap-1 px-4 py-1.5 rounded-lg hover:bg-orange-50 text-[12px] sm:text-[14px] font-medium tracking-wide whitespace-nowrap text-stone-700 hover:text-orange-700 transition-colors duration-200 bg-transparent border-none cursor-pointer group"
+                            className="relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-orange-50 text-[12px] sm:text-[12px]  tracking-wide whitespace-nowrap text-stone-700 hover:text-orange-700 transition-colors duration-200 bg-transparent border-none cursor-pointer group"
                         >
                             {header.label}
                             {hasDropdown && (

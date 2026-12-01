@@ -4,11 +4,11 @@ import { usePincode } from "../../context/pinocde/PincodeContext";
 import { checkPincodeService } from "../../features/address/api/pincodeChecking";
 import { Alert, Button, Dialog, DialogContent, Input } from "@/components/ui";
 
-const PERKS = [
-  { icon: Truck, text: "Delivery timelines for your area" },
-  { icon: PackageCheck, text: "Secure, tamper-proof packaging" },
-  { icon: ShieldCheck, text: "Accurate shipping at checkout" },
-];
+// const PERKS = [
+//   { icon: Truck, text: "Delivery timelines for your area" },
+//   { icon: PackageCheck, text: "Secure, tamper-proof packaging" },
+//   { icon: ShieldCheck, text: "Accurate shipping at checkout" },
+// ];
 
 function useIsPhone() {
   const query = "(max-width: 640px)";
@@ -124,13 +124,14 @@ export default function DeliveryPincodeHeader() {
             <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
               <CheckCircle2 className="size-7" />
             </span>
-            <p className="m-0 text-base font-semibold text-black">We deliver to {draft}</p>
-            <p className="m-0 text-sm font-light text-black">Your PIN code is saved for this device.</p>
+            <p className="m-0 text-sm font-semibold text-black">We deliver to {draft}</p>
+            <p className="m-0 text-xs font-light text-black">Your PIN code is saved for this device.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="grid gap-2 pb-[env(safe-area-inset-bottom)]">
-            <div className="grid gap-1">
-              <label htmlFor="header-pincode" className="text-sm font-medium text-black">
+            <div className="felx gap-2 ">
+              <div className="flex gap-2 flex-row items-center">
+              <label htmlFor="header-pincode" className="text-xs min-w-[80px] font-medium text-black">
                 PIN code
               </label>
               <Input
@@ -146,29 +147,32 @@ export default function DeliveryPincodeHeader() {
                 invalid={Boolean(error)}
                 aria-describedby={error ? "header-pincode-error" : undefined}
                 startIcon={<MapPin className="text-primary" strokeWidth={1.75} />}
-                className="text-base  font-medium tracking-[0.2em] placeholder:tracking-normal"
+                className="text-base  font-medium tracking-[0.2em] max-w-[180px] placeholder:tracking-normal"
                 onChange={(event) => {
                   setDraft(event.target.value.replace(/\D/g, "").slice(0, 6));
                   setError("");
                 }}
               />
+              
+            </div>
               {error && (
                 <div id="header-pincode-error">
                   <Alert variant="error">{error}</Alert>
                 </div>
               )}
               {!error && pincode && (
-                <p className="m-0 text-xs font-light text-black">
+                <p className="mt-3 text-xs font-light text-black">
                   Currently delivering to <span className="font-semibold">{pincode}</span>
                 </p>
               )}
-            </div>
+              
 
-            <Button type="submit" size="lg" block loading={isChecking} disabled={draft.length !== 6 && !isChecking}>
+              </div>
+            <Button type="submit" size="sm" block loading={isChecking} disabled={draft.length !== 6 && !isChecking} >
               {isChecking ? "Checking delivery" : "Check delivery"}
               {!isChecking && <ArrowRight />}
             </Button>
-
+{/* 
             <ul className="m-0 grid list-none gap-2.5 rounded-control bg-primary-subtle p-4">
               {PERKS.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2.5 text-xs text-black">
@@ -176,7 +180,7 @@ export default function DeliveryPincodeHeader() {
                   {text}
                 </li>
               ))}
-            </ul>
+            </ul> */}
           </form>
         )}
       </DialogContent>

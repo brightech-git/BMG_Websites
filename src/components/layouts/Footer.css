@@ -5,7 +5,7 @@
 }
 
 .footer-container {
-  max-width: 86rem;
+  max-width: 100%;
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
@@ -65,14 +65,15 @@
 .quick-search-title {
   margin: 0 0 0.625rem;
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .app-section-title,
 .footer-contact-label {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 700;
+  /* font-weight: 700; */
+
 }
 
 .app-download-btn {
@@ -98,7 +99,9 @@
 .footer-two .footer-category-title {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: 1.5rem;
+  color:black;
+  font-size: small;
 }
 
 .footer-two a {
@@ -129,6 +132,8 @@
 
 .footer-two .contact-address {
   margin: 0;
+  font-size: small;
+
 }
 
 .footer-quick-search,
@@ -156,7 +161,7 @@
 
 .footer-category-title,
 .footer-two .company-name {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .footer-category-children {

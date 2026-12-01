@@ -1,70 +1,65 @@
-import React from "react";
-import "./PrivacyStyles.css";
+import { Ban, Database, LockKeyhole, Share2, ShieldCheck, Sparkles } from 'lucide-react';
+import PolicyLayout, { PolicyList } from './PolicyLayout';
 
-const PrivacyPolicy = () => {
-  return (
-    <>
+const sections = [
+  {
+    title: 'Information we collect',
+    icon: Database,
+    content: (
+      <PolicyList
+        items={[
+          'Personal identification details (name, email, phone number)',
+          'Device information and browsing history',
+          'Location and IP address',
+        ]}
+      />
+    ),
+  },
+  {
+    title: 'How we use your data',
+    icon: Sparkles,
+    content: (
+      <PolicyList
+        items={[
+          'To improve our services and personalise your experience',
+          'To communicate offers or important updates',
+          'For analytics and security enhancement',
+        ]}
+      />
+    ),
+  },
+  {
+    title: "What we don't do",
+    icon: Ban,
+    content: <PolicyList items={['We do not sell your personal information', 'We do not track your location without consent']} />,
+  },
+  {
+    title: 'Data sharing',
+    icon: Share2,
+    content: (
+      <PolicyList
+        items={[
+          'We do not share your data with unaffiliated third parties',
+          'We may share data with trusted service providers',
+          'We may share data when legally required',
+        ]}
+      />
+    ),
+  },
+  {
+    title: 'Data security',
+    icon: LockKeyhole,
+    content: <p className="m-0">Your data is encrypted and stored securely, as per industry standards.</p>,
+  },
+];
 
-      <div className="privacy-wrapper">
-        <h1 className="privacy-heading">Privacy Policy</h1>
-
-        <div className="privacy-accordion">
-
-          <details className="privacy-item">
-            <summary className="privacy-title">
-              Information We Collect
-              <span className="privacy-arrow-icon">▼</span>
-            </summary>
-            <ul className="privacy-content">
-              <li>Personal identification details (name, email, phone number)</li>
-              <li>Device information and browsing history</li>
-              <li>Location and IP address</li>
-            </ul>
-          </details>
-
-          <details className="privacy-item">
-            <summary className="privacy-title">
-              How We Use Your Data
-              <span className="privacy-arrow-icon">▼</span>
-            </summary>
-            <ul className="privacy-content">
-              <li>To improve our services and personalize user experience</li>
-              <li>To communicate offers or important updates</li>
-              <li>For analytics and security enhancement</li>
-            </ul>
-          </details>
-
-          <details className="privacy-item">
-            <summary className="privacy-title">
-              What We Don't Do
-              <span className="privacy-arrow-icon">▼</span>
-            </summary>
-            <ul className="privacy-content">
-              <li>We do not sell your personal information</li>
-              <li>We do not track your location without consent</li>
-            </ul>
-          </details>
-
-          <details className="privacy-item">
-            <summary className="privacy-title">
-              Data Sharing
-              <span className="privacy-arrow-icon">▼</span>
-            </summary>
-            <ul className="privacy-content">
-              <li>We do not share your data with unaffiliated third parties</li>
-              <li>We may share data with trusted service providers</li>
-              <li>We may share data when legally required</li>
-            </ul>
-          </details>
-
-        </div>
-
-        <p className="privacy-note">
-          Note: Your data is encrypted and securely stored as per industry standards.
-        </p>
-      </div>
-    </>
-  );
-};
+const PrivacyPolicy = () => (
+  <PolicyLayout
+    icon={ShieldCheck}
+    title="Privacy policy"
+    intro="What we collect when you shop with us, how we use it, and how we keep it safe."
+    sections={sections}
+  />
+);
 
 export default PrivacyPolicy;

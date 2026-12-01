@@ -16,17 +16,17 @@ function Shine() {
 }
 
 
-export function DefaultBadge({ variant = "pill", label = "Default", className }) {
+export function DefaultBadge({ variant = "pill", label = "Default", icon: Icon = Star, blink = false, className }) {
   if (variant === "ribbon") {
     return (
-      <span className={cn("absolute -right-2 top-3 z-10", className)}>
+      <span className={cn("absolute -right-2 top-3 z-10", blink && "motion-safe:animate-blink", className)}>
         <span
           className={cn(
             "relative inline-flex h-7 items-center gap-1.5 rounded-l-md pr-3 pl-2.5 text-[0.6875rem] font-semibold tracking-[0.12em] uppercase",
             green
           )}
         >
-          <Star className="size-3 fill-white" aria-hidden="true" />
+          <Icon className={cn("size-3", Icon === Star && "fill-white")} aria-hidden="true" />
           {label}
           <Shine />
         </span>
@@ -82,12 +82,13 @@ const brand =
  *   <ShineBadge tone="green" icon={Layers}>Combo</ShineBadge>
  *   <ShineBadge tone="brand">45% off</ShineBadge>
  */
-export function ShineBadge({ tone = "green", icon: Icon, children, className }) {
+export function ShineBadge({ tone = "green", icon: Icon, blink = false, children, className }) {
   return (
     <span
       className={cn(
         "relative inline-flex h-6 items-center gap-1 overflow-hidden rounded-full px-2.5 text-[0.6875rem] font-semibold tracking-[0.06em] uppercase",
         tone === "brand" ? brand : green,
+        blink && "motion-safe:animate-blink",
         className
       )}
     >

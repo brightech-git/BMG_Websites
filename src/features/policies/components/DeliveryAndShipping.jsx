@@ -1,184 +1,119 @@
-import React from 'react';
-import { FaTruck, FaClock, FaMapMarkerAlt, FaBox, FaRupeeSign, FaCheck } from 'react-icons/fa';
-import './DeliveryShippingPolicy.css';
-import deliverImage from './delivery/delivery-logo.svg'
-import delivery2 from './delivery/blue dart.png';
-import delivery3 from './delivery/dhl-express.svg';
-import delivery4 from './delivery/india-post.png';
+import { Clock3, IndianRupee, MapPin, Navigation, Package, Timer, Truck } from 'lucide-react';
+import PolicyLayout, { PolicyList } from './PolicyLayout';
+import deliverImage from './delivery/delivery-logo.svg';
+import blueDart from './delivery/blue dart.png';
+import dhl from './delivery/dhl-express.svg';
+import indiaPost from './delivery/india-post.png';
 
+function InfoTiles({ tiles }) {
+  return (
+    <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+      {tiles.map(({ title, text, tone }) => (
+        <li key={title} className="rounded-xl border border-black/[0.06] bg-primary-subtle/40 p-3.5">
+          <p className={`m-0 text-sm font-semibold ${tone === 'success' ? 'text-success' : 'text-black'}`}>{title}</p>
+          <p className="m-0 mt-0.5 text-xs font-normal text-black">{text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-
-
-const DeliveryShippingPolicy = () => {
-    return (
-        <div className="container py-5 delivery-shipping-policy">
-            <h1 className="text-center mb-5 main-heading">Delivery & Shipping Policy</h1>
-
-            {/* Shipping Coverage */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaMapMarkerAlt className="icon coverage-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Shipping Coverage</h2>
-                            <p className="card-text">
-                                We currently offer delivery services across all locations in India.
-                                <span className="text-muted"> We do not support international shipping at this time.</span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Processing Time */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaClock className="icon processing-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Processing Time</h2>
-                            <ul className="list-group list-group-flush">
-                                <li className="list-group-item">
-                                    <FaCheck className="me-2 text-success" />
-                                    Orders are usually processed within 1–3 business days of payment confirmation.
-                                </li>
-                                <li className="list-group-item">
-                                    <FaCheck className="me-2 text-success" />
-                                    For custom-made or bulk orders, the processing time may extend to 5–7 business days.
-                                </li>
-                                <li className="list-group-item">
-                                    <FaCheck className="me-2 text-success" />
-                                    Orders are processed only on business days (Monday–Saturday), excluding public holidays.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Shipping Partners */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaTruck className="icon partners-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Shipping Partners</h2>
-                            <p className="card-text mb-3">
-                                We partner with leading and reliable courier services to ensure safe and timely delivery:
-                            </p>
-                            <div className="d-flex flex-wrap align-items-center gap-20 partner-logos">
-                                <img src={deliverImage} alt="Delivery" className="partner-logo" />
-                                <img src={delivery2} alt="Blue Dart" className="partner-logo" />
-                                <img src={delivery3} alt="DTDC" className="partner-logo" />
-                                <img src={delivery4} alt="India Post" className="partner-logo" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Shipping Charges */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaRupeeSign className="icon charges-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Shipping Charges</h2>
-                            <div className="row">
-                                <div className="col-md-6">
-                                    <div className="p-3 mb-3 bg-light rounded">
-                                        <h5 className="text-success">Free Shipping</h5>
-                                        <p className="mb-0">On all orders above ₹2,000</p>
-                                    </div>
-                                </div>
-                                <div className="col-md-6">
-                                    <div className="p-3 mb-3 bg-light rounded">
-                                        <h5>Standard Shipping</h5>
-                                        <p className="mb-0">Flat ₹99 charge on orders below ₹2,000</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Delivery Time */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaClock className="icon delivery-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Delivery Time</h2>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <div className="p-3 h-100 bg-info bg-opacity-10 rounded">
-                                        <h5>Metro Cities</h5>
-                                        <p className="mb-0">2–5 business days</p>
-                                    </div>
-                                </div>
-                                <div className="col-md-6 mb-3">
-                                    <div className="p-3 h-100 bg-warning bg-opacity-10 rounded">
-                                        <h5>Tier 2 & Rural Areas</h5>
-                                        <p className="mb-0">5–8 business days</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <p className="text-muted mb-0">
-                                <small>Delivery times may vary based on location and courier partner availability.</small>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Tracking */}
-            <div className="card mb-4 policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaBox className="icon tracking-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Tracking Your Order</h2>
-                            <p className="card-text">
-                                After dispatch, you will receive a tracking number and courier partner details via SMS/email.
-                                You can use this to track the shipment in real-time.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Packaging */}
-            <div className="card policy-card">
-                <div className="card-body">
-                    <div className="d-flex">
-                        <div className="icon-wrapper me-4">
-                            <FaBox className="icon packaging-icon" />
-                        </div>
-                        <div>
-                            <h2 className="card-title section-title">Packaging</h2>
-                            <p className="card-text">
-                                Each product is securely packed using tamper-evident, water-resistant, and cushioned packaging
-                                to ensure it reaches you in pristine condition.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+const sections = [
+  {
+    title: 'Shipping coverage',
+    icon: MapPin,
+    content: <p className="m-0">We deliver to all locations in India. International shipping is not available at this time.</p>,
+  },
+  {
+    title: 'Processing time',
+    icon: Timer,
+    content: (
+      <PolicyList
+        items={[
+          'Orders are usually processed within 1–3 business days of payment confirmation.',
+          'Custom-made or bulk orders may take 5–7 business days.',
+          'Orders are processed on business days (Monday–Saturday), excluding public holidays.',
+        ]}
+      />
+    ),
+  },
+  {
+    title: 'Shipping partners',
+    icon: Truck,
+    content: (
+      <>
+        <p className="m-0">We work with leading, reliable couriers for safe and timely delivery.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          {[
+            [deliverImage, 'Delivery partner'],
+            [blueDart, 'Blue Dart'],
+            [dhl, 'DHL Express'],
+            [indiaPost, 'India Post'],
+          ].map(([src, alt]) => (
+            <span key={alt} className="grid h-12 w-24 place-items-center rounded-xl border border-black/[0.06] bg-white p-2">
+              <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
+            </span>
+          ))}
         </div>
-    );
-};
+      </>
+    ),
+  },
+  {
+    title: 'Shipping charges',
+    icon: IndianRupee,
+    content: (
+      <InfoTiles
+        tiles={[
+          { title: 'Free shipping', text: 'On all orders above ₹2,000', tone: 'success' },
+          { title: 'Standard shipping', text: 'Flat ₹99 on orders below ₹2,000' },
+        ]}
+      />
+    ),
+  },
+  {
+    title: 'Delivery time',
+    icon: Clock3,
+    content: (
+      <>
+        <InfoTiles
+          tiles={[
+            { title: 'Metro cities', text: '2–5 business days' },
+            { title: 'Tier 2 & rural areas', text: '5–8 business days' },
+          ]}
+        />
+        <p className="m-0 mt-3 text-xs">Delivery times may vary with location and courier availability.</p>
+      </>
+    ),
+  },
+  {
+    title: 'Tracking your order',
+    icon: Navigation,
+    content: (
+      <p className="m-0">
+        After dispatch you receive a tracking number and courier details by SMS or email, so you can follow the shipment
+        in real time.
+      </p>
+    ),
+  },
+  {
+    title: 'Packaging',
+    icon: Package,
+    content: (
+      <p className="m-0">
+        Each product is packed in tamper-evident, water-resistant, cushioned packaging so it reaches you in perfect
+        condition.
+      </p>
+    ),
+  },
+];
+
+const DeliveryShippingPolicy = () => (
+  <PolicyLayout
+    icon={Clock3}
+    title="Delivery times & charges"
+    intro="Where we deliver, how long it takes and what it costs."
+    sections={sections}
+  />
+);
 
 export default DeliveryShippingPolicy;

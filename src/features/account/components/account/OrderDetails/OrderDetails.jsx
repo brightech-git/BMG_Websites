@@ -1,59 +1,39 @@
-'use client';
-
-import React, { useMemo, useState } from 'react';
-
-import {
-  faBox,
-  faBoxOpen,
-  faSpinner,
-  faImage,
-  faReceipt,
-  faTimesCircle,
-  faTruck,
-  faShoppingBag,
-  faInfoCircle,
-  faMapMarkerAlt,
-  faCreditCard,
-  faChevronRight,
-  faChevronDown,
-  faChevronUp,
-  faLocationDot,
-  faPhone,
-  faStore,
-  faRotate,
-  faBan,
-  faCircleCheck,
-  faClock,
-  faCube,
-  faWeightHanging,
-  faTag,
-  faMoneyBillWave,
-  faShieldAlt,
-} from '@fortawesome/free-solid-svg-icons';
-
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-
 import { toast } from 'react-toastify';
+import {
+  ArrowRight,
+  Ban,
+  Banknote,
+  Box,
+  ChevronDown,
+  Copy,
+  CreditCard,
+  Headset,
+  Info,
+  Layers,
+  MapPin,
+  PackageOpen,
+  Phone,
+  Receipt,
+  RotateCcw,
+  ShoppingBag,
+  Store,
+  Truck,
+} from 'lucide-react';
 
-import SmartButton from '../../../../../components/ui/SmartButton';
+import { Button, Dialog, DialogContent, PremiumIcon, ShineBadge, Textarea } from '@/components/ui';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import TrackOrderModal from '../../../../../components/wrapper/TrackOrderModal';
 import HorizontalTimeline from '../../../../../components/ui/HorizontalTimeLine';
-
 import { ORDER_STATUS_MASTER } from '../../../../orders/constants/orderStatusMaster';
-
 import { useCreateReOrder } from '../../../../orders/hooks/order/useReorder';
 import { useCancelOrder } from '../../../../orders/hooks/order/useOrderMutation';
-import {
-  useTrackingById,
-  useOrderStatusMaster,
-} from '../../../../orders/hooks/order/useOrderTracking';
-
+import { useTrackingById, useOrderStatusMaster } from '../../../../orders/hooks/order/useOrderTracking';
 import { getImage } from '../../../../../utils/getProductImages';
-import { formatCurrency, formatDate, formatDateTime } from '../../../../../utils/index.js';
-
+import { formatCurrency } from '../../../../../utils/index.js';
 
 /* =========================================================
    HELPERS
@@ -64,2287 +44,653 @@ const safeNumber = (value) => {
   return Number.isFinite(number) ? number : 0;
 };
 
-/* =========================================================
-   STATUS HELPERS
-========================================================= */
-
-const getStatusLabel = (status) => {
-  const map = {
-    PENDING: 'Pending',
-    PLACED: 'Order Placed',
-    IN_PROCESSING: 'Processing',
-    PROCESSING: 'Processing',
-    PACKED: 'Packed',
-    SHIPPED: 'Shipped',
-    SHIPPING: 'Shipping',
-    Booked: 'Booked',
-    OUT_FOR_DELIVERY: 'Out for Delivery',
-    IN_TRANSIT: 'In Transit',
-    DELIVERED: 'Delivered',
-    DELIVERY_FAILED: 'Delivery Failed',
-    CANCELLED: 'Cancelled',
-  };
-
-  return map[status] || status || 'Unknown';
+const STATUS_LABELS = {
+  PENDING: 'Pending',
+  PLACED: 'Order placed',
+  IN_PROCESSING: 'Processing',
+  PROCESSING: 'Processing',
+  PACKED: 'Packed',
+  SHIPPED: 'Shipped',
+  SHIPPING: 'Shipping',
+  Booked: 'Booked',
+  OUT_FOR_DELIVERY: 'Out for delivery',
+  IN_TRANSIT: 'In transit',
+  DELIVERED: 'Delivered',
+  DELIVERY_FAILED: 'Delivery failed',
+  CANCELLED: 'Cancelled',
 };
 
-const getStatusColor = (status) => {
-  const map = {
-    DELIVERED:
-      'bg-emerald-50 text-emerald-700 border-emerald-200',
+const getStatusLabel = (status) => STATUS_LABELS[status] || status || 'Unknown';
 
-    SHIPPED:
-      'bg-blue-50 text-blue-700 border-blue-200',
-
-    SHIPPING:
-      'bg-blue-50 text-blue-700 border-blue-200',
-
-    OUT_FOR_DELIVERY:
-      'bg-indigo-50 text-indigo-700 border-indigo-200',
-
-    IN_TRANSIT:
-      'bg-indigo-50 text-indigo-700 border-indigo-200',
-
-    IN_PROCESSING:
-      'bg-amber-50 text-amber-700 border-amber-200',
-
-    PROCESSING:
-      'bg-amber-50 text-amber-700 border-amber-200',
-
-    PACKED:
-      'bg-violet-50 text-violet-700 border-violet-200',
-
-    PENDING:
-      'bg-orange-50 text-orange-700 border-orange-200',
-
-    PLACED:
-      'bg-orange-50 text-orange-700 border-orange-200',
-
-    CANCELLED:
-      'bg-rose-50 text-rose-700 border-rose-200',
-
-    DELIVERY_FAILED:
-      'bg-red-50 text-red-700 border-red-200',
-  };
-
-  return (
-    map[status] ||
-    'bg-gray-50 text-gray-700 border-gray-200'
-  );
+// Status dot colour: green when done, red when it went wrong, brand while in progress.
+const statusTone = (status) => {
+  if (status === 'DELIVERED') return 'bg-success';
+  if (status === 'CANCELLED' || status === 'DELIVERY_FAILED') return 'bg-destructive';
+  return 'bg-primary';
 };
 
+const weight = (value) => (value != null && value !== '' ? `${Number(value).toFixed(3)} g` : null);
+
+const card = 'rounded-card border border-black/[0.06] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]';
 
 /* =========================================================
-   REUSABLE CARD
+   BUILDING BLOCKS
 ========================================================= */
 
-const SectionCard = ({
-  children,
-  className = '',
-}) => {
+function Section({ icon, title, description, action, children, className, bodyClassName }) {
   return (
-    <div
-      className={`
-        bg-white/95
-        backdrop-blur-md
-        rounded-2xl
-        border border-[#FED7AA]
-        shadow-lg shadow-[#F97316]/5
-        overflow-hidden
-        ${className}
-      `}
-    >
-      {children}
-    </div>
-  );
-};
-
-
-/* =========================================================
-   SECTION HEADER
-========================================================= */
-
-const SectionHeader = ({
-  icon,
-  title,
-  description,
-  rightContent,
-}) => {
-  return (
-    <div
-      className="
-        px-4 py-3
-        bg-gradient-to-r
-        from-[#FFF7ED]
-        via-[#FFF3E8]
-        to-[#FFEDD5]
-        border-b border-[#FED7AA]
-        flex items-center justify-between
-        gap-3
-      "
-    >
-      <div className="flex items-center gap-2.5">
-        <div
-          className="
-            w-8 h-8
-            rounded-xl
-            bg-gradient-to-br
-            from-[#F97316]
-            to-[#EA580C]
-            flex items-center justify-center
-            shadow-md shadow-orange-200
-            flex-shrink-0
-          "
-        >
-          <FontAwesomeIcon
-            icon={icon}
-            className="text-white text-xs"
-          />
+    <section className={cn(card, 'overflow-hidden', className)}>
+      <header className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <PremiumIcon icon={icon} tone="silver" size="sm" />
+          <div className="min-w-0">
+            <h2 className="m-0 text-sm font-semibold text-black">{title}</h2>
+            {description && <p className="m-0 text-xs font-normal text-black">{description}</p>}
+          </div>
         </div>
-
-        <div>
-          <h3 className="font-bold text-sm sm:text-base text-[#7C2D12]">
-            {title}
-          </h3>
-
-          {description && (
-            <p className="text-[12px] sm:text-xs text-[#9A3412] mt-0.5">
-              {description}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {rightContent}
-    </div>
+        {action}
+      </header>
+      <div className={cn('p-4 sm:p-5', bodyClassName)}>{children}</div>
+    </section>
   );
-};
+}
 
-
-/* =========================================================
-   INFO ITEM
-========================================================= */
-
-const InfoItem = ({
-  icon,
-  label,
-  value,
-  valueClassName = '',
-}) => {
+function StatusPill({ status, className }) {
   return (
-    <div className="flex items-start gap-2">
-      {icon && (
-        <FontAwesomeIcon
-          icon={icon}
-          className="text-[#F97316] text-[12px] mt-1 w-3"
-        />
-      )}
-
-      <div className="min-w-0">
-        <p className="text-[12px] text-[#A16207]">
-          {label}
-        </p>
-
-        <p
-          className={`
-            text-xs sm:text-sm
-            font-medium
-            text-[#7C2D12]
-            break-words
-            ${valueClassName}
-          `}
-        >
-          {value || 'N/A'}
-        </p>
-      </div>
-    </div>
-  );
-};
-
-
-/* =========================================================
-   STATUS BADGE
-========================================================= */
-
-const StatusBadge = ({ status }) => {
-  return (
-    <span
-      className={`
-        inline-flex
-        items-center
-        gap-1.5
-        px-3 py-1.5
-        rounded-xl
-        text-[12px] sm:text-xs
-        font-semibold
-        border
-        ${getStatusColor(status)}
-      `}
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-
+    <span className={cn('inline-flex h-7 items-center gap-2 rounded-full bg-white px-3 text-xs font-semibold text-black ring-1 ring-black/10', className)}>
+      <span className={cn('size-2 rounded-full motion-safe:animate-pulse', statusTone(status))} aria-hidden="true" />
       {getStatusLabel(status)}
     </span>
   );
-};
+}
 
-
-/* =========================================================
-   ORDER HEADER
-========================================================= */
-
-const OrderHeader = ({
-  orderId,
-  status,
-  canCancel,
-  onCancel,
-  isCancelling,
-  onTrack,
-}) => {
+function Row({ label, children, strong }) {
   return (
-    <SectionCard>
-      <div className="p-3 sm:p-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-          <div className="flex flex-wrap items-center gap-2">
-
-            <div
-              className="
-                flex items-center gap-2
-                bg-[#FFF7ED]
-                border border-[#FED7AA]
-                px-3 py-2
-                rounded-xl
-              "
-            >
-              <FontAwesomeIcon
-                icon={faReceipt}
-                className="text-[#F97316]"
-              />
-
-              <div>
-                <p className="text-[11px] uppercase tracking-wide text-[#A16207]">
-                  Order ID
-                </p>
-
-                <p className="font-mono font-bold text-xs sm:text-sm text-[#7C2D12]">
-                  {orderId}
-                </p>
-              </div>
-            </div>
-
-            <StatusBadge status={status} />
-
-          </div>
-
-
-          <div className="flex items-center gap-2">
-
-            {canCancel && (
-              <SmartButton
-                onClick={onCancel}
-                disabled={isCancelling}
-                size="sm"
-                variant="ghost"
-                className="
-                  !px-3 !py-2
-                  rounded-xl
-                  border border-rose-200
-                  hover:bg-rose-50
-                "
-              >
-                <span className="flex items-center gap-1.5 text-rose-600">
-                  <FontAwesomeIcon
-                    icon={isCancelling ? faSpinner : faTimesCircle}
-                    spin={isCancelling}
-                  />
-
-                  <span className="text-[12px] font-semibold">
-                    Cancel
-                  </span>
-                </span>
-              </SmartButton>
-            )}
-
-            <SmartButton
-              onClick={onTrack}
-              size="sm"
-              variant="ghost"
-              className="
-                !px-3 !py-2
-                rounded-xl
-                border border-[#FED7AA]
-                hover:bg-[#FFF7ED]
-              "
-            >
-              <span className="flex items-center gap-1.5 text-[#EA580C]">
-                <FontAwesomeIcon icon={faTruck} />
-
-                <span className="text-[12px] font-semibold">
-                  Track Order
-                </span>
-              </span>
-            </SmartButton>
-
-          </div>
-        </div>
-      </div>
-    </SectionCard>
-  );
-};
-
-
-/* =========================================================
-   COMBO PRODUCT CARD
-========================================================= */
-
-const ComboProductCard = ({ item, index }) => {
-  return (
-    <div
-      className="
-        bg-white
-        border border-[#FDE1C7]
-        rounded-xl
-        p-2.5 sm:p-3
-        hover:border-[#F97316]/40
-        hover:shadow-md
-        transition-all
-      "
-    >
-      <div className="flex gap-3">
-
-        {/* IMAGE */}
-
-        <div
-          className="
-            w-20 h-20
-            sm:w-24 sm:h-24
-            rounded-xl
-            overflow-hidden
-            flex-shrink-0
-            bg-gradient-to-br
-            from-[#FFF7ED]
-            to-[#FFEDD5]
-            border border-[#FED7AA]
-          "
-        >
-          {item.image_path ? (
-            <img
-              src={getImage(item.image_path)}
-              alt={item.product_name}
-              className="
-                w-full h-full
-                object-cover
-                hover:scale-105
-                transition-transform duration-500
-              "
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <FontAwesomeIcon
-                icon={faImage}
-                className="text-[#FDBA74] text-xl"
-              />
-            </div>
-          )}
-        </div>
-
-
-        {/* PRODUCT DETAILS */}
-
-        <div className="flex-1 min-w-0">
-
-          <div className="flex justify-between gap-2">
-
-            <div className="min-w-0">
-
-              <p className="text-[11px] uppercase tracking-wider text-[#F97316] font-semibold">
-                Combo Item {index + 1}
-              </p>
-
-              <h4
-                className="
-                  font-bold
-                  text-xs sm:text-sm
-                  text-[#7C2D12]
-                  line-clamp-2
-                  mt-0.5
-                "
-              >
-                {item.product_name}
-              </h4>
-
-            </div>
-
-            <span
-              className="
-                flex-shrink-0
-                px-2 py-1
-                rounded-lg
-                bg-[#FFF7ED]
-                border border-[#FED7AA]
-                text-[11px]
-                font-semibold
-                text-[#9A3412]
-              "
-            >
-              x{item.quantity || 1}
-            </span>
-
-          </div>
-
-
-          {/* IDENTIFIERS */}
-
-          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
-
-            <span className="text-[11px] text-[#9A3412]">
-              Item ID:
-              <b className="ml-1 text-[#7C2D12]">
-                {item.itemid}
-              </b>
-            </span>
-
-            <span className="text-[11px] text-[#9A3412]">
-              Tag:
-              <b className="ml-1 text-[#7C2D12]">
-                {item.tagno}
-              </b>
-            </span>
-
-          </div>
-
-
-          {/* PRICE */}
-
-          <div className="flex items-end justify-between gap-2 mt-2">
-
-            <div className="flex flex-wrap gap-2">
-
-              {item.net_wt != null && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#9A3412]">
-                  <FontAwesomeIcon
-                    icon={faWeightHanging}
-                    className="text-[#F97316]"
-                  />
-
-                  {Number(item.net_wt).toFixed(3)}g
-                </span>
-              )}
-
-              {item.gst_per && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#9A3412]">
-                  <FontAwesomeIcon
-                    icon={faTag}
-                    className="text-[#F97316]"
-                  />
-
-                  GST {item.gst_per}
-                </span>
-              )}
-
-            </div>
-
-            <div className="text-right">
-
-              <p className="text-[11px] text-[#A16207]">
-                Item Value
-              </p>
-
-              <p className="font-bold text-sm text-[#EA580C]">
-                {formatCurrency(item.price)}
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
-      {/* ITEM PRICE DETAILS */}
-
-      <div
-        className="
-          mt-3
-          pt-2.5
-          border-t border-[#FDE1C7]
-          grid grid-cols-3
-          gap-2
-        "
-      >
-
-        <div>
-          <p className="text-[11px] text-[#A16207]">
-            Gross
-          </p>
-
-          <p className="text-[12px] font-semibold text-[#7C2D12]">
-            {formatCurrency(item.gross_amount)}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[11px] text-[#A16207]">
-            GST
-          </p>
-
-          <p className="text-[12px] font-semibold text-[#7C2D12]">
-            {formatCurrency(item.gst_amount)}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[11px] text-[#A16207]">
-            Net Weight
-          </p>
-
-          <p className="text-[12px] font-semibold text-[#7C2D12]">
-            {item.net_wt != null
-              ? `${Number(item.net_wt).toFixed(3)} g`
-              : 'N/A'}
-          </p>
-        </div>
-
-      </div>
-
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <dt className="font-normal text-black">{label}</dt>
+      <dd className={cn('m-0 tabular-nums text-black', strong ? 'font-semibold' : 'font-normal')}>{children}</dd>
     </div>
   );
-};
+}
 
+function ProductImage({ item, className }) {
+  return (
+    <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-xl border border-black/[0.06] bg-primary-subtle/50', className)}>
+      {item.image_path ? (
+        <img src={getImage(item.image_path)} alt={item.product_name} loading="lazy" className="size-full object-cover" />
+      ) : (
+        <Box className="size-6 text-black/30" strokeWidth={1.5} aria-hidden="true" />
+      )}
+    </span>
+  );
+}
+
+function ItemMeta({ item }) {
+  const parts = [weight(item.net_wt), item.tagno && `Tag ${item.tagno}`, item.gst_per && `GST ${item.gst_per}`, `Qty ${item.quantity || 1}`].filter(Boolean);
+  return <p className="m-0 mt-1 text-xs font-normal text-black">{parts.join(' · ')}</p>;
+}
 
 /* =========================================================
-   COMBO CARD
+   HERO
 ========================================================= */
 
-const ComboCard = ({
-  combo,
-  comboIndex,
-}) => {
-  const [expanded, setExpanded] = useState(true);
+function OrderHero({ orderId, status, total, products, paymentMode, shippingFee, onTrack, canCancel, onCancel, isCancelling }) {
+  const copyId = () => {
+    navigator.clipboard?.writeText(String(orderId)).then(
+      () => toast.success('Order ID copied'),
+      () => {}
+    );
+  };
 
-  const itemTotal = combo.items.reduce(
-    (sum, item) => sum + safeNumber(item.price),
-    0
-  );
-
-  const comboPrice = safeNumber(combo.comboPrice);
-
-  const priceDifference = comboPrice - itemTotal;
+  const stats = [
+    { label: 'Order total', value: formatCurrency(total) },
+    { label: 'Products', value: products || 0 },
+    { label: 'Shipping', value: shippingFee === 0 ? 'Free' : formatCurrency(shippingFee) },
+    { label: 'Payment', value: paymentMode },
+  ];
 
   return (
-    <div
-      className="
-        rounded-2xl
-        border border-[#FED7AA]
-        overflow-hidden
-        bg-white
-        shadow-sm
-      "
-    >
-
-      {/* COMBO HEADER */}
-
-      <div
-        className="
-          relative
-          overflow-hidden
-          bg-gradient-to-r
-          from-[#FFF7ED]
-          via-[#FFEDD5]
-          to-[#FFF7ED]
-          p-3 sm:p-4
-        "
-      >
-
-        {/* decorative */}
-
-        <div
-          className="
-            absolute
-            -right-10
-            -top-10
-            w-32 h-32
-            rounded-full
-            bg-[#F97316]/10
-          "
-        />
-
-        <div className="relative">
-
-          <div className="flex items-start justify-between gap-3">
-
-            <div className="flex items-start gap-3">
-
-              <div
-                className="
-                  w-10 h-10
-                  rounded-xl
-                  bg-gradient-to-br
-                  from-[#F97316]
-                  to-[#EA580C]
-                  flex items-center justify-center
-                  shadow-md
-                  flex-shrink-0
-                "
-              >
-                <FontAwesomeIcon
-                  icon={faShoppingBag}
-                  className="text-white"
-                />
-              </div>
-
-
-              <div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-
-                  <span
-                    className="
-                      px-2 py-0.5
-                      rounded-full
-                      bg-[#F97316]
-                      text-white
-                      text-[10px]
-                      uppercase
-                      font-bold
-                      tracking-wider
-                    "
-                  >
-                    Combo
-                  </span>
-
-                  <span className="text-[11px] text-[#9A3412]">
-                    #{combo.comboCode}
-                  </span>
-
-                </div>
-
-                <h4 className="font-bold text-sm sm:text-base text-[#7C2D12] mt-1">
-                  {combo.comboName}
-                </h4>
-
-                <p className="text-[11px] sm:text-[12px] text-[#9A3412] mt-0.5">
-                  {combo.items.length} products included
-                </p>
-
-              </div>
-
-            </div>
-
-
+    <section className="relative overflow-hidden rounded-card bg-[linear-gradient(135deg,#FFF_0%,#EEE_60%,color-mix(in_srgb,var(--color-white)_45%,#FFF)_135%)] p-3 text-black sm:p-4">
+    
+      <div className="relative flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+        <div className="min-w-0">
+          <p className="m-0 text-xs font-semibold tracking-[0.18em] text-black uppercase">Order details</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <h1 className="m-0 font-mono text-lg font-semibold break-all text-black sm:text-xl">#{orderId}</h1>
             <button
-              onClick={() => setExpanded((prev) => !prev)}
-              className="
-                w-8 h-8
-                rounded-lg
-                bg-white/80
-                border border-[#FED7AA]
-                text-[#EA580C]
-                flex items-center justify-center
-                hover:bg-white
-                transition
-              "
+              type="button"
+              onClick={copyId}
+              aria-label="Copy order ID"
+              className="grid size-8 cursor-pointer place-items-center rounded-full bg-white/10 text-black transition-colors hover:bg-white/20"
             >
-              <FontAwesomeIcon
-                icon={expanded ? faChevronUp : faChevronDown}
-                className="text-xs"
-              />
+              <Copy className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
-
+            <StatusPill status={status} />
           </div>
-
-
-          {/* COMBO PRICE */}
-
-          <div className="mt-3 flex items-end justify-between">
-
-            <div>
-
-              <p className="text-[11px] uppercase tracking-wide text-[#A16207]">
-                Combo Price
-              </p>
-
-              <p className="text-lg sm:text-xl font-black text-[#EA580C]">
-                {formatCurrency(comboPrice)}
-              </p>
-
-            </div>
-
-            <div className="text-right">
-
-              <p className="text-[11px] text-[#A16207]">
-                Quantity
-              </p>
-
-              <p className="text-sm font-bold text-[#7C2D12]">
-                ×{combo.comboQty}
-              </p>
-
-            </div>
-
-          </div>
-
         </div>
-
+        <div className="flex flex-wrap gap-2">
+          {canCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isCancelling}
+              className={cn(buttonVariants({ variant: 'glass', size: 'sm', glass: true }), 'text-black disabled:opacity-60')}
+            >
+              <Ban aria-hidden="true" />
+              {isCancelling ? 'Cancelling…' : 'Cancel order'}
+            </button>
+          )}
+          <button type="button" onClick={onTrack} className={cn(buttonVariants({ size: 'sm', glass: true }))}>
+            <Truck aria-hidden="true" />
+            Track order
+          </button>
+        </div>
       </div>
 
+      <dl className="relative m-0 mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="rounded-xl bg-black/[0.08] px-3.5 py-2.5 ring-1 ring-white/10 backdrop-blur">
+            <dt className="text-xs font-normal text-black">{label}</dt>
+            <dd className="m-0 mt-0.5 truncate text-sm font-semibold text-black">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
-      {/* PRODUCTS */}
+/* =========================================================
+   ITEMS
+========================================================= */
+
+function ComboGroup({ combo }) {
+  const [expanded, setExpanded] = useState(true);
+  const itemTotal = combo.items.reduce((sum, item) => sum + safeNumber(item.price), 0);
+  const comboPrice = safeNumber(combo.comboPrice);
+  const difference = comboPrice - itemTotal;
+
+  return (
+    <li className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--color-primary)_25%,transparent)]">
+      <div className="flex items-center gap-3 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--color-primary)_9%,white),white_70%)] px-3.5 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <ShineBadge tone="green" icon={Layers} className="h-5 px-2 text-[0.625rem]">
+              Combo
+            </ShineBadge>
+            {combo.comboCode && <span className="text-xs font-normal text-black">#{combo.comboCode}</span>}
+          </div>
+          <h3 className="m-0 mt-1 truncate text-sm font-semibold text-black">{combo.comboName || 'Combo set'}</h3>
+          <p className="m-0 text-xs font-normal text-black">
+            {combo.items.length} pieces · Qty {combo.comboQty}
+          </p>
+        </div>
+        <p className="m-0 text-base font-semibold tabular-nums text-black">{formatCurrency(comboPrice)}</p>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Hide combo pieces' : 'Show combo pieces'}
+          onClick={() => setExpanded((open) => !open)}
+          className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black ring-1 ring-black/10 hover:ring-primary"
+        >
+          <ChevronDown className={cn('size-4 transition-transform duration-200', expanded && 'rotate-180')} aria-hidden="true" />
+        </button>
+      </div>
 
       {expanded && (
-        <div className="p-2.5 sm:p-3 space-y-2">
-
-          {combo.items.map((item, index) => (
-            <ComboProductCard
-              key={item.id}
-              item={item}
-              index={index}
-            />
-          ))}
-
-
-          {/* COMBO BREAKDOWN */}
-
-          <div
-            className="
-              mt-2
-              rounded-xl
-              bg-[#FFFDFB]
-              border border-[#FDE1C7]
-              p-3
-            "
-          >
-
-            <div className="flex justify-between items-center">
-
-              <span className="text-[12px] text-[#9A3412]">
-                Individual item value
-              </span>
-
-              <span className="text-xs font-semibold text-[#7C2D12]">
-                {formatCurrency(itemTotal)}
-              </span>
-
-            </div>
-
-
-            {priceDifference !== 0 && (
-              <div className="flex justify-between items-center mt-1.5">
-
-                <span className="text-[12px] text-[#9A3412]">
-                  Combo price adjustment
+        <>
+          <ul className="m-0 list-none divide-y divide-dashed divide-black/10 p-0">
+            {combo.items.map((item, index) => (
+              <li key={item.id ?? index} className="flex items-center gap-3 px-3.5 py-3">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-subtle text-[0.625rem] font-semibold text-black">
+                  {index + 1}
                 </span>
-
-                <span className="text-xs font-semibold text-[#7C2D12]">
-                  {priceDifference > 0 ? '+' : '-'}
-                  {formatCurrency(Math.abs(priceDifference))}
+                <ProductImage item={item} className="size-14" />
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 line-clamp-2 text-sm font-normal text-black capitalize">{String(item.product_name || '').toLowerCase()}</p>
+                  <ItemMeta item={item} />
+                </div>
+                <p className="m-0 shrink-0 text-sm font-normal tabular-nums text-black">{formatCurrency(item.price)}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="m-0 grid gap-1.5 border-t border-black/[0.06] bg-primary-subtle/30 px-3.5 py-3">
+            <Row label="Pieces total">{formatCurrency(itemTotal)}</Row>
+            {difference !== 0 && (
+              <Row label="Combo adjustment">
+                <span className={difference < 0 ? 'text-success' : ''}>
+                  {difference > 0 ? '+ ' : '− '}
+                  {formatCurrency(Math.abs(difference))}
                 </span>
-
-              </div>
+              </Row>
             )}
-
-
-            <div className="border-t border-[#FDE1C7] my-2" />
-
-
-            <div className="flex justify-between items-center">
-
-              <span className="text-xs font-bold text-[#7C2D12]">
-                Combo Total
-              </span>
-
-              <span className="text-sm font-black text-[#EA580C]">
-                {formatCurrency(comboPrice)}
-              </span>
-
-            </div>
-
-          </div>
-
-        </div>
+            <Row label="Combo total" strong>
+              {formatCurrency(comboPrice)}
+            </Row>
+          </dl>
+        </>
       )}
-
-    </div>
+    </li>
   );
-};
+}
 
-
-/* =========================================================
-   SINGLE PRODUCT CARD
-========================================================= */
-
-const SingleProductCard = ({
-  item,
-}) => {
+function SingleItem({ item }) {
   return (
-    <div
-      className="
-        flex gap-3
-        p-3
-        bg-white
-        border border-[#FED7AA]
-        rounded-xl
-        hover:shadow-md
-        transition
-      "
-    >
-
-      <div
-        className="
-          w-20 h-20
-          rounded-xl
-          overflow-hidden
-          flex-shrink-0
-          bg-[#FFF7ED]
-          border border-[#FED7AA]
-        "
-      >
-        {item.image_path ? (
-          <img
-            src={getImage(item.image_path)}
-            alt={item.product_name}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <FontAwesomeIcon
-              icon={faImage}
-              className="text-[#FDBA74]"
-            />
-          </div>
-        )}
+    <li className="flex items-center gap-3 rounded-xl border border-black/[0.06] p-3">
+      <ProductImage item={item} className="size-16 sm:size-20" />
+      <div className="min-w-0 flex-1">
+        <h3 className="m-0 line-clamp-2 text-sm font-semibold text-black capitalize">{String(item.product_name || '').toLowerCase()}</h3>
+        <ItemMeta item={item} />
       </div>
-
-
-      <div className="flex-1 min-w-0">
-
-        <div className="flex justify-between gap-2">
-
-          <div>
-            <h4 className="font-bold text-xs sm:text-sm text-[#7C2D12]">
-              {item.product_name}
-            </h4>
-
-            <p className="text-[11px] text-[#F97316] mt-1">
-              Item ID: {item.itemid} · Tag: {item.tagno}
-            </p>
-          </div>
-
-          <p className="font-bold text-sm text-[#EA580C]">
-            {formatCurrency(item.price)}
-          </p>
-
-        </div>
-
-
-        <div className="flex flex-wrap gap-3 mt-3">
-
-          {item.net_wt != null && (
-            <span className="text-[11px] text-[#9A3412]">
-              Weight: {Number(item.net_wt).toFixed(3)} g
-            </span>
-          )}
-
-          {item.gst_per && (
-            <span className="text-[11px] text-[#9A3412]">
-              GST: {item.gst_per}
-            </span>
-          )}
-
-          <span className="text-[11px] text-[#9A3412]">
-            Qty: {item.quantity || 1}
-          </span>
-
-        </div>
-
-      </div>
-
-    </div>
+      <p className="m-0 shrink-0 text-sm font-semibold tabular-nums text-black">{formatCurrency(item.price)}</p>
+    </li>
   );
-};
+}
 
-
-/* =========================================================
-   ORDER ITEMS
-========================================================= */
-
-const OrderItems = ({
-  items = [],
-}) => {
-
-  const groupedData = useMemo(() => {
-
-    const combos = {};
-    const singles = [];
-
+function OrderItems({ items = [] }) {
+  const { combos, singles } = useMemo(() => {
+    const comboMap = {};
+    const singleItems = [];
     items.forEach((item) => {
-
       if (item.in_combo && item.combo_id) {
-
         const key = String(item.combo_id);
-
-        if (!combos[key]) {
-          combos[key] = {
-            comboId: item.combo_id,
-            comboCode: item.combo_code,
-            comboName: item.combo_name,
-            comboPrice: item.combo_price,
-            comboQty: item.combo_qty || 1,
-            items: [],
-          };
-        }
-
-        combos[key].items.push(item);
-
+        comboMap[key] ??= {
+          comboId: item.combo_id,
+          comboCode: item.combo_code,
+          comboName: item.combo_name,
+          comboPrice: item.combo_price,
+          comboQty: item.combo_qty || 1,
+          items: [],
+        };
+        comboMap[key].items.push(item);
       } else {
-        singles.push(item);
+        singleItems.push(item);
       }
-
     });
-
-    return {
-      combos: Object.values(combos),
-      singles,
-    };
-
+    return { combos: Object.values(comboMap), singles: singleItems };
   }, [items]);
 
-
   return (
-    <SectionCard>
-
-      <SectionHeader
-        icon={faBox}
-        title="Items in your order"
-        description={`${items.length} item${items.length !== 1 ? 's' : ''} in this order`}
-        rightContent={
-          <span
-            className="
-              px-2.5 py-1
-              rounded-full
-              bg-white
-              border border-[#FED7AA]
-              text-[11px]
-              font-semibold
-              text-[#EA580C]
-            "
-          >
-            {items.length} items
-          </span>
-        }
-      />
-
-
-      <div className="p-3 sm:p-4 space-y-3">
-
-        {/* COMBOS */}
-
-        {groupedData.combos.map((combo, index) => (
-          <ComboCard
-            key={combo.comboId}
-            combo={combo}
-            comboIndex={index}
-          />
+    <Section
+      icon={ShoppingBag}
+      title="Items in this order"
+      description={`${items.length} ${items.length === 1 ? 'piece' : 'pieces'}`}
+    >
+      <ul className="m-0 grid list-none gap-3 p-0">
+        {combos.map((combo) => (
+          <ComboGroup key={combo.comboId} combo={combo} />
         ))}
-
-
-        {/* NORMAL PRODUCTS */}
-
-        {groupedData.singles.length > 0 && (
-          <div className="space-y-2">
-
-            {groupedData.combos.length > 0 && (
-              <div className="flex items-center gap-2 pt-1">
-
-                <div className="h-px flex-1 bg-[#FDE1C7]" />
-
-                <span className="text-[11px] uppercase tracking-wider text-[#A16207]">
-                  Individual Products
-                </span>
-
-                <div className="h-px flex-1 bg-[#FDE1C7]" />
-
-              </div>
-            )}
-
-            {groupedData.singles.map((item) => (
-              <SingleProductCard
-                key={item.id}
-                item={item}
-              />
-            ))}
-
-          </div>
-        )}
-
-      </div>
-
-    </SectionCard>
+        {singles.map((item, index) => (
+          <SingleItem key={item.id ?? index} item={item} />
+        ))}
+      </ul>
+    </Section>
   );
-};
-
+}
 
 /* =========================================================
-   PRICE SUMMARY
+   SIDE CARDS
 ========================================================= */
 
-const PriceSummary = ({
-  data,
-}) => {
-
+function PriceSummary({ data }) {
   const productsTotal = safeNumber(data.products_grandTotal);
-
   const gst = safeNumber(data.products_GST);
-
   const grossTotal = safeNumber(data.products_grossTotal);
-
   const shipping = safeNumber(data.shipping_fee);
-
   const total = safeNumber(data.total_amount);
-
-  const comboAdjustment =
-    total - productsTotal - shipping;
+  const comboAdjustment = total - productsTotal - shipping;
 
   return (
-    <SectionCard>
-
-      <SectionHeader
-        icon={faReceipt}
-        title="Order Summary"
-        description="Complete price breakdown"
-      />
-
-      <div className="p-4 space-y-3">
-
-        <PriceRow
-          label="Products"
-          value={productsTotal}
-        />
-
-        <PriceRow
-          label="Gross Amount"
-          value={grossTotal}
-        />
-
-        <PriceRow
-          label="GST"
-          value={gst}
-        />
-
-        <PriceRow
-          label="Shipping"
-          value={shipping}
-          valueComponent={
-            shipping === 0 ? (
-              <span className="text-emerald-600 font-semibold">
-                Free
-              </span>
-            ) : null
-          }
-        />
-
-
+    <Section icon={Receipt} title="Price breakdown">
+      <dl className="m-0 grid gap-2.5">
+        <Row label="Gross amount">{formatCurrency(grossTotal)}</Row>
+        <Row label="GST">{formatCurrency(gst)}</Row>
+        <Row label="Products">{formatCurrency(productsTotal)}</Row>
         {comboAdjustment !== 0 && (
-          <PriceRow
-            label="Combo Price Adjustment"
-            value={comboAdjustment}
-          />
+          <Row label="Combo adjustment">
+            <span className={comboAdjustment < 0 ? 'text-success' : ''}>
+              {comboAdjustment > 0 ? '+ ' : '− '}
+              {formatCurrency(Math.abs(comboAdjustment))}
+            </span>
+          </Row>
         )}
-
-
-        <div className="border-t border-[#FED7AA] pt-3 mt-3">
-
-          <div className="flex justify-between items-center">
-
-            <div>
-              <p className="text-xs font-bold text-[#7C2D12]">
-                Total Amount
-              </p>
-
-              <p className="text-[11px] text-[#A16207] mt-0.5">
-                Including applicable taxes
-              </p>
-            </div>
-
-            <p className="text-xl font-black text-[#EA580C]">
-              {formatCurrency(total)}
-            </p>
-
-          </div>
-
+        <Row label="Shipping">{shipping === 0 ? <span className="font-semibold text-success">Free</span> : formatCurrency(shipping)}</Row>
+      </dl>
+      <div className="mt-4 flex items-end justify-between gap-3 border-t border-dashed border-black/15 pt-4">
+        <div>
+          <p className="m-0 text-sm font-semibold text-black">Total paid</p>
+          <p className="m-0 text-xs font-normal text-black">Inclusive of all taxes</p>
         </div>
-
+        <p className="m-0 text-base font-semibold tabular-nums text-black">{formatCurrency(total)}</p>
       </div>
-
-    </SectionCard>
+    </Section>
   );
-};
+}
 
+function PaymentCard({ paymentMode, paymentStatus, canRetryPayment, onRetry }) {
+  const isPaid = paymentStatus === 'PAID' || paymentStatus === 'SUCCESS';
+  const isCod = paymentMode === 'COD';
+  const ModeIcon = isCod ? Banknote : CreditCard;
 
-const PriceRow = ({
-  label,
-  value,
-  valueComponent,
-}) => {
   return (
-    <div className="flex justify-between items-center gap-3">
-
-      <span className="text-xs text-[#9A3412]">
-        {label}
-      </span>
-
-      {valueComponent || (
-        <span className="text-xs font-semibold text-[#7C2D12]">
-          {formatCurrency(value)}
+    <Section icon={CreditCard} title="Payment">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] bg-primary-subtle/30 p-3">
+        <div className="flex items-center gap-3">
+          <ModeIcon className="size-5 text-black" strokeWidth={1.75} aria-hidden="true" />
+          <div>
+            <p className="m-0 text-xs font-normal text-black">Method</p>
+            <p className="m-0 text-sm font-semibold text-black">{isCod ? 'Cash on delivery' : paymentMode || 'Online'}</p>
+          </div>
+        </div>
+        <span
+          className={cn(
+            'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold capitalize',
+            isPaid ? 'bg-success/10 text-success' : 'bg-white text-black ring-1 ring-black/10'
+          )}
+        >
+          {String(paymentStatus || 'Pending').toLowerCase()}
         </span>
+      </div>
+      {isCod && (
+        <p className="m-0 mt-3 flex items-start gap-2 text-xs font-normal text-black">
+          <Info className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+          Payment will be collected when your order is delivered.
+        </p>
       )}
-
-    </div>
+      {canRetryPayment && (
+        <Button block className="mt-4" onClick={onRetry}>
+          Retry payment
+        </Button>
+      )}
+    </Section>
   );
-};
+}
 
-
-/* =========================================================
-   PAYMENT CARD
-========================================================= */
-
-const PaymentCard = ({
-  paymentMode,
-  paymentStatus,
-  canRetryPayment,
-  onRetry,
-}) => {
-
-  const isPaid =
-    paymentStatus === 'PAID' ||
-    paymentStatus === 'SUCCESS';
-
-  return (
-    <SectionCard>
-
-      <SectionHeader
-        icon={faCreditCard}
-        title="Payment"
-        description="Payment information"
-      />
-
-      <div className="p-4 space-y-3">
-
-        <div
-          className="
-            flex items-center justify-between
-            p-3
-            rounded-xl
-            bg-gradient-to-r
-            from-[#FFF7ED]
-            to-[#FFFBF7]
-            border border-[#FED7AA]
-          "
-        >
-
-          <div className="flex items-center gap-3">
-
-            <div
-              className="
-                w-9 h-9
-                rounded-xl
-                bg-white
-                border border-[#FED7AA]
-                flex items-center justify-center
-              "
-            >
-              <FontAwesomeIcon
-                icon={
-                  paymentMode === 'COD'
-                    ? faMoneyBillWave
-                    : faCreditCard
-                }
-                className="text-[#F97316]"
-              />
-            </div>
-
-            <div>
-
-              <p className="text-[11px] text-[#A16207]">
-                Payment Method
-              </p>
-
-              <p className="text-sm font-bold text-[#7C2D12]">
-                {paymentMode || 'Online'}
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <span
-            className={`
-              px-2.5 py-1
-              rounded-full
-              text-[11px]
-              font-semibold
-              border
-              ${isPaid
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-orange-50 text-orange-700 border-orange-200'
-              }
-            `}
-          >
-            {paymentStatus || 'PENDING'}
-          </span>
-
-        </div>
-
-
-        {paymentMode === 'COD' && (
-          <div
-            className="
-              flex items-start gap-2
-              p-3
-              rounded-xl
-              bg-blue-50
-              border border-blue-100
-            "
-          >
-            <FontAwesomeIcon
-              icon={faInfoCircle}
-              className="text-blue-500 mt-0.5 text-xs"
-            />
-
-            <p className="text-[12px] text-blue-700 leading-relaxed">
-              Payment will be collected when your order is delivered.
-            </p>
-          </div>
-        )}
-
-
-        {canRetryPayment && (
-          <button
-            onClick={onRetry}
-            className="
-              w-full
-              py-2.5
-              rounded-xl
-              bg-gradient-to-r
-              from-[#F97316]
-              to-[#EA580C]
-              text-white
-              text-xs
-              font-semibold
-              hover:shadow-lg
-              transition
-            "
-          >
-            Retry Payment
-          </button>
-        )}
-
-      </div>
-
-    </SectionCard>
-  );
-};
-
-
-/* =========================================================
-   ADDRESS CARD
-========================================================= */
-
-const AddressCard = ({
-  type,
-  address,
-}) => {
-
+function AddressCard({ type, address }) {
   if (!address) return null;
-
   const isDelivery = type === 'delivery';
+  const cityLine = [address.city, address.state].filter(Boolean).join(', ') + (address.pincode ? ` - ${address.pincode}` : '');
 
   return (
-    <SectionCard>
-
-      <SectionHeader
-        icon={isDelivery ? faMapMarkerAlt : faStore}
-        title={isDelivery ? 'Shipping To' : 'Delivery From'}
-        description={
-          isDelivery
-            ? 'Your delivery address'
-            : 'Seller / dispatch address'
-        }
-      />
-
-      <div className="p-4">
-
-        <div className="flex items-start gap-3">
-
-          <div
-            className="
-              w-9 h-9
-              rounded-xl
-              bg-[#FFF7ED]
-              border border-[#FED7AA]
-              flex items-center justify-center
-              flex-shrink-0
-            "
-          >
-            <FontAwesomeIcon
-              icon={
-                isDelivery
-                  ? faLocationDot
-                  : faStore
-              }
-              className="text-[#F97316]"
-            />
-          </div>
-
-
-          <div className="min-w-0 flex-1">
-
-            <div className="flex flex-wrap items-center gap-2">
-
-              <h4 className="font-bold text-sm text-[#7C2D12]">
-                {address.name ||
-                  address.customerName ||
-                  'Customer'}
-              </h4>
-
-              {isDelivery && address.isDefault && (
-                <span
-                  className="
-                    px-2 py-0.5
-                    rounded-full
-                    bg-emerald-50
-                    border border-emerald-200
-                    text-emerald-700
-                    text-[10px]
-                    font-semibold
-                  "
-                >
-                  Default
-                </span>
-              )}
-
-            </div>
-
-
-            <div className="mt-2 space-y-1.5">
-
-              <p className="text-xs text-[#9A3412] leading-relaxed">
-                {address.addressLine ||
-                  address.addressLine1}
-              </p>
-
-              {address.addressLine2 && (
-                <p className="text-xs text-[#9A3412]">
-                  {address.addressLine2}
-                </p>
-              )}
-
-              {address.locality && (
-                <p className="text-xs text-[#9A3412]">
-                  {address.locality}
-                </p>
-              )}
-
-              <p className="text-xs text-[#9A3412]">
-                {address.city}
-                {address.city && address.state ? ', ' : ''}
-                {address.state}
-                {address.pincode
-                  ? ` - ${address.pincode}`
-                  : ''}
-              </p>
-
-
-              {address.landmark && (
-                <p className="text-[12px] text-[#EA580C]">
-                  Landmark: {address.landmark}
-                </p>
-              )}
-
-
-              {address.phone && (
-                <div className="flex items-center gap-1.5 pt-1">
-
-                  <FontAwesomeIcon
-                    icon={faPhone}
-                    className="text-[#F97316] text-[11px]"
-                  />
-
-                  <span className="text-[12px] font-medium text-[#7C2D12]">
-                    {address.phone}
-                  </span>
-
-                </div>
-              )}
-
-            </div>
-
-          </div>
-
-        </div>
-
+    <Section icon={isDelivery ? MapPin : Store} title={isDelivery ? 'Delivering to' : 'Shipped from'} className="h-full">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="m-0 text-sm font-semibold text-black">{address.name || address.customerName || (isDelivery ? 'Customer' : 'BMG Jewellers')}</p>
+        {isDelivery && address.isDefault && (
+          <span className="rounded-full bg-success/10 px-2 py-0.5 text-[0.625rem] font-semibold text-success">Default</span>
+        )}
       </div>
-
-    </SectionCard>
+      <address className="mt-1.5 text-sm leading-relaxed font-normal text-black not-italic">
+        {[address.addressLine || address.addressLine1, address.addressLine2, address.locality, cityLine].filter(Boolean).map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
+        {address.landmark && <span className="mt-1 block text-xs">Landmark: {address.landmark}</span>}
+      </address>
+      {address.phone && (
+        <a href={`tel:${address.phone}`} className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-black no-underline hover:text-primary">
+          <Phone className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+          {address.phone}
+        </a>
+      )}
+    </Section>
   );
-};
+}
 
-
-/* =========================================================
-   ORDER STATS
-========================================================= */
-
-const OrderStats = ({
-  data,
-}) => {
-
+function OrderActions({ canReturn, canReorder, onReturn, onReorder, isReordering }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <section className={cn(card, 'grid gap-2.5 p-4 sm:p-5')}>
+      {canReorder && (
+        <Button block variant="dark" onClick={onReorder} disabled={isReordering}>
+          <RotateCcw aria-hidden="true" />
+          {isReordering ? 'Processing…' : 'Order again'}
+        </Button>
+      )}
+      {canReturn && (
+        <Button block variant="secondary" onClick={onReturn}>
+          <PackageOpen aria-hidden="true" />
+          Return this order
+        </Button>
+      )}
+      <Link to="/products-page" className={cn(buttonVariants({ variant: 'secondary', glass: true }), 'w-full no-underline')}>
+        Continue shopping
+        <ArrowRight aria-hidden="true" />
+      </Link>
+      <p className="m-0 mt-1 flex items-start gap-2 text-xs font-normal text-black">
+        <Headset className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <span>
+          Need help with this order? Call or WhatsApp{' '}
+          <a href="tel:7094670946" className="font-semibold text-black no-underline hover:text-primary">
+            70946 70946
+          </a>
+          .
+        </span>
+      </p>
+    </section>
+  );
+}
 
-      <StatCard
-        icon={faCube}
-        label="Products"
-        value={data.total_products || 0}
-      />
-
-      <StatCard
-        icon={faMoneyBillWave}
-        label="Total"
-        value={formatCurrency(data.total_amount)}
-      />
-
-      <StatCard
-        icon={faTruck}
-        label="Shipping"
-        value={
-          safeNumber(data.shipping_fee) === 0
-            ? 'FREE'
-            : formatCurrency(data.shipping_fee)
-        }
-      />
-
-      <StatCard
-        icon={faCreditCard}
-        label="Payment"
-        value={data.payment_mode || 'Online'}
-      />
-
+function OrderDetailsSkeleton() {
+  const block = 'rounded-card bg-white ring-1 ring-black/[0.06] motion-safe:animate-pulse';
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Loading order">
+      <div className={cn(block, 'h-44 bg-black/80')} />
+      <div className={cn(block, 'h-32')} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className={cn(block, 'h-96')} />
+        <div className="space-y-4">
+          <div className={cn(block, 'h-56')} />
+          <div className={cn(block, 'h-40')} />
+        </div>
+      </div>
     </div>
   );
-};
+}
 
+/* =========================================================
+   CONFIRM DIALOGS
+========================================================= */
 
-const StatCard = ({
-  icon,
-  label,
-  value,
-}) => {
-
+function CancelDialog({ open, onClose, onConfirm, isCancelling }) {
+  const [reason, setReason] = useState('');
   return (
-    <div
-      className="
-        bg-white/90
-        border border-[#FED7AA]
-        rounded-xl
-        p-3
-        shadow-sm
-      "
-    >
-
-      <div className="flex items-center gap-2">
-
-        <div
-          className="
-            w-7 h-7
-            rounded-lg
-            bg-[#FFF7ED]
-            border border-[#FED7AA]
-            flex items-center justify-center
-          "
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent title="Cancel this order?" description="Tell us why, so we can do better next time." className="max-w-md">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (reason.trim()) onConfirm(reason.trim());
+          }}
+          className="grid gap-4"
         >
-          <FontAwesomeIcon
-            icon={icon}
-            className="text-[#F97316] text-[12px]"
-          />
-        </div>
-
-        <div className="min-w-0">
-
-          <p className="text-[10px] uppercase tracking-wide text-[#A16207]">
-            {label}
-          </p>
-
-          <p className="text-xs font-bold text-[#7C2D12] truncate">
-            {value}
-          </p>
-
-        </div>
-
-      </div>
-
-    </div>
-  );
-};
-
-
-/* =========================================================
-   ACTION CARD
-========================================================= */
-
-const OrderActions = ({
-  canCancel,
-  canReturn,
-  canReorder,
-  onCancel,
-  onReturn,
-  onReorder,
-  isCancelling,
-  isReordering,
-}) => {
-
-  return (
-    <SectionCard>
-
-      <SectionHeader
-        icon={faInfoCircle}
-        title="Order Actions"
-        description="Available actions for this order"
-      />
-
-      <div className="p-3 space-y-2">
-
-        {canReorder && (
-          <button
-            onClick={onReorder}
-            disabled={isReordering}
-            className="
-              w-full
-              py-2.5
-              rounded-xl
-              bg-gradient-to-r
-              from-[#F97316]
-              to-[#EA580C]
-              text-white
-              text-xs
-              font-semibold
-              flex items-center justify-center gap-2
-              hover:shadow-lg
-              transition
-              disabled:opacity-60
-            "
-          >
-            <FontAwesomeIcon
-              icon={
-                isReordering
-                  ? faSpinner
-                  : faRotate
-              }
-              spin={isReordering}
-            />
-
-            {isReordering
-              ? 'Processing...'
-              : 'Reorder'}
-          </button>
-        )}
-
-
-        {canReturn && (
-          <button
-            onClick={onReturn}
-            className="
-              w-full
-              py-2.5
-              rounded-xl
-              border border-[#FED7AA]
-              bg-[#FFF7ED]
-              text-[#EA580C]
-              text-xs
-              font-semibold
-              flex items-center justify-center gap-2
-              hover:bg-[#FFEDD5]
-              transition
-            "
-          >
-            <FontAwesomeIcon icon={faRotate} />
-
-            Return Order
-          </button>
-        )}
-
-
-        {canCancel && (
-          <button
-            onClick={onCancel}
-            disabled={isCancelling}
-            className="
-              w-full
-              py-2.5
-              rounded-xl
-              border border-rose-200
-              bg-rose-50
-              text-rose-600
-              text-xs
-              font-semibold
-              flex items-center justify-center gap-2
-              hover:bg-rose-100
-              transition
-              disabled:opacity-60
-            "
-          >
-            <FontAwesomeIcon
-              icon={
-                isCancelling
-                  ? faSpinner
-                  : faBan
-              }
-              spin={isCancelling}
-            />
-
-            {isCancelling
-              ? 'Cancelling...'
-              : 'Cancel Order'}
-          </button>
-        )}
-
-
-        <button
-          onClick={() => window.location.href = '/products-page'}
-          className="
-            w-full
-            py-2.5
-            rounded-xl
-            border border-[#FED7AA]
-            bg-white
-            text-[#7C2D12]
-            text-xs
-            font-semibold
-            flex items-center justify-center gap-2
-            hover:bg-[#FFF7ED]
-            transition
-          "
-        >
-          Continue Shopping
-
-          <FontAwesomeIcon
-            icon={faChevronRight}
-            className="text-[12px]"
-          />
-        </button>
-
-      </div>
-
-    </SectionCard>
-  );
-};
-
-
-/* =========================================================
-   SKELETON
-========================================================= */
-
-const OrderDetailsSkeleton = () => {
-
-  return (
-    <div
-      className="
-        min-h-screen
-        bg-gradient-to-br
-        from-[#FFF7ED]
-        via-[#FFEDD5]
-        to-[#FFF3E6]
-        p-3
-      "
-    >
-
-      <div className="max-w-7xl mx-auto space-y-3 animate-pulse">
-
-        <div className="h-20 bg-white rounded-2xl border border-[#FED7AA]" />
-
-        <div className="h-24 bg-white rounded-2xl border border-[#FED7AA]" />
-
-        <div className="grid lg:grid-cols-3 gap-3">
-
-          <div className="lg:col-span-2 space-y-3">
-
-            <div className="h-96 bg-white rounded-2xl border border-[#FED7AA]" />
-
-            <div className="grid md:grid-cols-2 gap-3">
-
-              <div className="h-56 bg-white rounded-2xl border border-[#FED7AA]" />
-
-              <div className="h-56 bg-white rounded-2xl border border-[#FED7AA]" />
-
-            </div>
-
+          <label className="grid gap-1.5 text-sm font-semibold text-black">
+            Reason
+            <Textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} placeholder="For example: ordered the wrong size" required />
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="secondary" onClick={onClose}>
+              Keep order
+            </Button>
+            <Button type="submit" variant="destructive" disabled={!reason.trim() || isCancelling}>
+              <Ban aria-hidden="true" />
+              {isCancelling ? 'Cancelling…' : 'Cancel order'}
+            </Button>
           </div>
-
-          <div className="space-y-3">
-
-            <div className="h-72 bg-white rounded-2xl border border-[#FED7AA]" />
-
-            <div className="h-48 bg-white rounded-2xl border border-[#FED7AA]" />
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
-};
+}
 
+function ConfirmDialog({ open, title, description, confirmLabel, onClose, onConfirm }) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent title={title} description={description} className="max-w-sm">
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button variant="secondary" onClick={onClose}>
+            Not now
+          </Button>
+          <Button variant="dark" onClick={onConfirm}>{confirmLabel}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 /* =========================================================
-   MAIN ORDER DETAIL
+   PAGE
 ========================================================= */
 
 const OrderDetail = () => {
-
   const { id } = useParams();
-
   const navigate = useNavigate();
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  // 'cancel' | 'reorder' | 'return' | null
+  const [dialog, setDialog] = useState(null);
 
-  const [isStatusModalOpen, setIsStatusModalOpen] =
-    useState(false);
+  const { data: orderTrackData, refetch: fetchOrderTrackData, isLoading: orderTrackLoading, isError: orderTrackError } = useTrackingById(id);
+  const { mutate: cancelOrder, isLoading: isCancelling } = useCancelOrder();
+  const { mutateAsync: createReOrder, isLoading: isReordering } = useCreateReOrder();
+  const { data: orderStatusMaster } = useOrderStatusMaster();
 
+  const paymentMode = orderTrackData?.payment_mode || 'Online';
+  const paymentStatus = orderTrackData?.payment_status || 'PENDING';
+  const currentStatus = orderTrackData?.current_status || 'PLACED';
+  const items = orderTrackData?.order_items || [];
+  const canCancel = Boolean(orderTrackData?.canCancel);
+  const canReturn = Boolean(orderTrackData?.canReturn || currentStatus?.toLowerCase() === 'delivered');
+  // canReorder and canRetryPayment are separate backend flags.
+  const canReorder = Boolean(orderTrackData?.canReorder);
+  const canRetryPayment = Boolean(orderTrackData?.canRetryPayment);
 
-  /* =====================================================
-     API
-  ===================================================== */
+  const closeDialog = () => setDialog(null);
 
-  const {
-    data: orderTrackData,
-    refetch: fetchOrderTrackData,
-    isLoading: orderTrackLoading,
-    isError: orderTrackError,
-  } = useTrackingById(id);
-
-
-  const {
-    mutate: cancelOrder,
-    isLoading: isCancelling,
-  } = useCancelOrder();
-
-
-  const {
-    mutateAsync: createReOrder,
-    isLoading: isReordering,
-  } = useCreateReOrder();
-
-
-  const {
-    data: orderStatusMaster,
-  } = useOrderStatusMaster();
-
-
-  /* =====================================================
-     DATA
-  ===================================================== */
-
-  const paymentMode =
-    orderTrackData?.payment_mode || 'Online';
-
-  const paymentStatus =
-    orderTrackData?.payment_status || 'PENDING';
-
-  const currentStatus =
-    orderTrackData?.current_status || 'PLACED';
-
-  const totalAmount =
-    safeNumber(orderTrackData?.total_amount);
-
-  const items =
-    orderTrackData?.order_items || [];
-
-  const deliveryAddress =
-    orderTrackData?.delivery_address;
-
-  const originAddress =
-    orderTrackData?.origin_address;
-
-  const canCancel =
-    Boolean(orderTrackData?.canCancel);
-
-  const canReturn =
-    Boolean(
-      orderTrackData?.canReturn ||
-      currentStatus?.toLowerCase() === 'delivered'
-    );
-
-  /*
-   * Important:
-   *
-   * canReorder and canRetryPayment are different
-   * backend flags.
-   */
-  const canReorder =
-    Boolean(orderTrackData?.canReorder);
-
-  const canRetryPayment =
-    Boolean(orderTrackData?.canRetryPayment);
-
-
-  /* =====================================================
-     CANCEL
-  ===================================================== */
-
-  const handleCancel = () => {
-
-    const reason =
-      window.prompt(
-        'Why do you want to cancel this order?'
-      );
-
-    if (!reason?.trim()) return;
-
-
+  const handleCancel = (reason) => {
     cancelOrder(
       {
         orderId: orderTrackData.order_id,
-
         newStatus: 'CANCELLED',
-
-        remarks:
-          `Cancelled by user: ${reason.trim()}`,
-
-        paymentStatus:
-          orderTrackData.payment_status,
+        remarks: `Cancelled by user: ${reason}`,
+        paymentStatus: orderTrackData.payment_status,
       },
       {
         onSuccess: () => {
-
-          toast.success(
-            'Order cancelled successfully'
-          );
-
+          toast.success('Order cancelled successfully');
           fetchOrderTrackData();
-
           setIsStatusModalOpen(false);
+          closeDialog();
         },
-
-        onError: () => {
-          toast.error(
-            'Failed to cancel order'
-          );
-        },
+        onError: () => toast.error('Failed to cancel order'),
       }
     );
-
   };
 
-
-  /* =====================================================
-     REORDER
-  ===================================================== */
-
-  const handleReorder = async () => {
-
+  const requestReorder = () => {
     if (!canReorder) {
       navigate('/products-page');
       return;
     }
-
-
-    const confirmed =
-      window.confirm(
-        'Do you want to place this order again?'
-      );
-
-    if (!confirmed) return;
-
-
-    try {
-
-      const result =
-        await createReOrder(
-          orderTrackData.order_id
-        );
-
-
-      if (result?.newOrderId) {
-
-        navigate(
-          `/payment/${result.newOrderId}`
-        );
-
-      }
-
-    } catch (error) {
-
-      toast.error(
-        'Unable to reorder this order'
-      );
-
-    }
-
+    setDialog('reorder');
   };
 
-
-  /* =====================================================
-     RETURN
-  ===================================================== */
+  const handleReorder = async () => {
+    closeDialog();
+    try {
+      const result = await createReOrder(orderTrackData.order_id);
+      if (result?.newOrderId) navigate(`/payment/${result.newOrderId}`);
+    } catch {
+      toast.error('Unable to reorder this order');
+    }
+  };
 
   const handleReturn = () => {
-
-    const confirmed =
-      window.confirm(
-        'Do you want to return this order?'
-      );
-
-    if (!confirmed) return;
-
-
-    navigate(
-      '/return',
-      {
-        state: orderTrackData,
-      }
-    );
-
+    closeDialog();
+    navigate('/return', { state: orderTrackData });
   };
 
-
-  /* =====================================================
-     LOADING
-  ===================================================== */
-
-  if (orderTrackLoading) {
-    return <OrderDetailsSkeleton />;
-  }
-
-
-  /* =====================================================
-     NOT FOUND
-  ===================================================== */
+  if (orderTrackLoading) return <OrderDetailsSkeleton />;
 
   if (!orderTrackData) {
-
     return (
-      <div
-        className="
-          min-h-screen
-          flex flex-col
-          items-center
-          justify-center
-          bg-gradient-to-br
-          from-[#FFF7ED]
-          to-[#FFEDD5]
-          p-6
-        "
-      >
-
-        <div
-          className="
-            w-20 h-20
-            rounded-full
-            bg-white
-            border border-[#FED7AA]
-            flex items-center justify-center
-            shadow-lg
-          "
-        >
-          <FontAwesomeIcon
-            icon={faBoxOpen}
-            className="text-4xl text-[#F97316]"
-          />
+      <div className={cn(card, 'mx-auto max-w-md px-6 py-12 text-center')}>
+        <PremiumIcon icon={PackageOpen} size="lg" className="mx-auto" />
+        <h1 className="m-0 mt-4 text-base font-semibold text-black">Order not found</h1>
+        <p className="m-0 mt-1 text-sm font-normal text-black">We couldn&apos;t find this order. It may belong to another account.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <Link to="/account/orders" className={cn(buttonVariants({ variant: 'secondary', glass: true }), 'no-underline')}>
+            My orders
+          </Link>
+          <Link to="/products-page" className={cn(buttonVariants({ variant: 'dark', glass: true }), 'no-underline')}>
+            Continue shopping
+            <ArrowRight aria-hidden="true" />
+          </Link>
         </div>
-
-
-        <h3 className="text-xl font-bold text-[#7C2D12] mt-5">
-          Order not found
-        </h3>
-
-
-        <p className="text-xs text-[#9A3412] mt-1 text-center">
-          The order you're looking for doesn't exist.
-        </p>
-
-
-        <Link
-          to="/products-page"
-          className="
-            mt-5
-            px-5 py-2.5
-            rounded-xl
-            bg-gradient-to-r
-            from-[#F97316]
-            to-[#EA580C]
-            text-white
-            text-xs
-            font-semibold
-            flex items-center gap-2
-          "
-        >
-          <FontAwesomeIcon icon={faShoppingBag} />
-
-          Continue Shopping
-        </Link>
-
       </div>
     );
   }
 
-
-  /* =====================================================
-     RENDER
-  ===================================================== */
-
   return (
-    <div
-      className="
-        min-h-screen
-        bg-gradient-to-br
-        from-[#FFF7ED]
-        via-[#FFEDD5]
-        to-[#FFF3E6]
-        text-[#7C2D12]
-        py-3
-        px-2
-        sm:px-3
-      "
-    >
+    <div className="space-y-4">
+      <OrderHero
+        orderId={orderTrackData.order_id || id}
+        status={currentStatus}
+        total={safeNumber(orderTrackData.total_amount)}
+        products={orderTrackData.total_products}
+        paymentMode={paymentMode === 'COD' ? 'Cash on delivery' : paymentMode}
+        shippingFee={safeNumber(orderTrackData.shipping_fee)}
+        canCancel={canCancel}
+        isCancelling={isCancelling}
+        onCancel={() => setDialog('cancel')}
+        onTrack={() => setIsStatusModalOpen(true)}
+      />
 
-      <div className="max-w-7xl mx-auto space-y-3">
+      <Section icon={Truck} title="Order progress" description="Where your order is right now" bodyClassName="overflow-x-auto p-2 sm:p-3">
+        <HorizontalTimeline currentStatus={currentStatus} statuses={orderStatusMaster?.statuses || ORDER_STATUS_MASTER} />
+      </Section>
 
-
-        {/* =================================================
-            ORDER HEADER
-        ================================================= */}
-
-        <OrderHeader
-          orderId={orderTrackData.order_id || id}
-          status={currentStatus}
-          canCancel={canCancel}
-          onCancel={handleCancel}
-          isCancelling={isCancelling}
-          onTrack={() =>
-            setIsStatusModalOpen(true)
-          }
-        />
-
-
-        {/* =================================================
-            QUICK STATS
-        ================================================= */}
-
-        <OrderStats
-          data={orderTrackData}
-        />
-
-
-        {/* =================================================
-            TIMELINE
-        ================================================= */}
-
-        <SectionCard>
-
-          <SectionHeader
-            icon={faTruck}
-            title="Order Tracking"
-            description="Track the current progress of your order"
-          />
-
-          <div className="overflow-x-auto">
-
-            <div className="min-w-0 p-2 sm:p-4">
-
-              <HorizontalTimeline
-                currentStatus={currentStatus}
-                statuses={
-                  orderStatusMaster?.statuses ||
-                  ORDER_STATUS_MASTER
-                }
-              />
-
-            </div>
-
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-4">
+          <OrderItems items={items} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <AddressCard type="delivery" address={orderTrackData.delivery_address} />
+            <AddressCard type="origin" address={orderTrackData.origin_address} />
           </div>
-
-        </SectionCard>
-
-
-        {/* =================================================
-            MAIN GRID
-        ================================================= */}
-
-        <div className="grid lg:grid-cols-3 gap-3 sm:gap-4">
-
-
-          {/* =================================================
-              LEFT
-          ================================================= */}
-
-          <div className="lg:col-span-2 space-y-3 sm:space-y-4">
-
-
-            {/* ITEMS */}
-
-            <OrderItems
-              items={items}
-            />
-
-
-            {/* ADDRESS */}
-
-            <div className="grid md:grid-cols-2 gap-3">
-
-              <AddressCard
-                type="delivery"
-                address={deliveryAddress}
-              />
-
-              <AddressCard
-                type="origin"
-                address={originAddress}
-              />
-
-            </div>
-
-
-            {/* ORDER INFORMATION */}
-
-            <SectionCard>
-
-              <SectionHeader
-                icon={faInfoCircle}
-                title="Order Information"
-                description="Additional order details"
-              />
-
-              <div className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
-
-                <InfoItem
-                  icon={faReceipt}
-                  label="Order ID"
-                  value={orderTrackData.order_id}
-                />
-
-                <InfoItem
-                  icon={faCube}
-                  label="Products"
-                  value={orderTrackData.total_products}
-                />
-
-                <InfoItem
-                  icon={faClock}
-                  label="Current Status"
-                  value={getStatusLabel(currentStatus)}
-                />
-
-                <InfoItem
-                  icon={faCreditCard}
-                  label="Payment"
-                  value={paymentMode}
-                />
-
-              </div>
-
-            </SectionCard>
-
-          </div>
-
-
-          {/* =================================================
-              RIGHT
-          ================================================= */}
-
-          <div className="space-y-3 sm:space-y-4 lg:sticky lg:top-20 lg:self-start">
-
-
-            {/* PRICE */}
-
-            <PriceSummary
-              data={orderTrackData}
-            />
-
-
-            {/* PAYMENT */}
-
-            <PaymentCard
-              paymentMode={paymentMode}
-              paymentStatus={paymentStatus}
-              canRetryPayment={canRetryPayment}
-              onRetry={() =>
-                navigate(
-                  `/payment/${orderTrackData.order_id}`
-                )
-              }
-            />
-
-
-            {/* ACTIONS */}
-
-            <OrderActions
-              canCancel={canCancel}
-              canReturn={canReturn}
-              canReorder={canReorder}
-              onCancel={handleCancel}
-              onReturn={handleReturn}
-              onReorder={handleReorder}
-              isCancelling={isCancelling}
-              isReordering={isReordering}
-            />
-
-
-            {/* SUPPORT */}
-
-            <SectionCard>
-
-              <div className="p-4">
-
-                <div className="flex items-start gap-3">
-
-                  <div
-                    className="
-                      w-9 h-9
-                      rounded-xl
-                      bg-[#FFF7ED]
-                      border border-[#FED7AA]
-                      flex items-center justify-center
-                      flex-shrink-0
-                    "
-                  >
-                    <FontAwesomeIcon
-                      icon={faShieldAlt}
-                      className="text-[#F97316]"
-                    />
-                  </div>
-
-                  <div>
-
-                    <h4 className="text-xs font-bold text-[#7C2D12]">
-                      Need help?
-                    </h4>
-
-                    <p className="text-[12px] text-[#9A3412] mt-1 leading-relaxed">
-                      If you have any questions about your order,
-                      delivery or payment, please contact support.
-                    </p>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </SectionCard>
-
-          </div>
-
         </div>
 
+        <div className="space-y-4 lg:sticky lg:top-[8.5rem]">
+          <PriceSummary data={orderTrackData} />
+          <PaymentCard
+            paymentMode={paymentMode}
+            paymentStatus={paymentStatus}
+            canRetryPayment={canRetryPayment}
+            onRetry={() => navigate(`/payment/${orderTrackData.order_id}`)}
+          />
+          <OrderActions
+            canReturn={canReturn}
+            canReorder={canReorder}
+            onReturn={() => setDialog('return')}
+            onReorder={requestReorder}
+            isReordering={isReordering}
+          />
+        </div>
       </div>
 
-
-      {/* =================================================
-          TRACKING MODAL
-      ================================================= */}
+      <CancelDialog key={dialog === 'cancel' ? 'open' : 'closed'} open={dialog === 'cancel'} onClose={closeDialog} onConfirm={handleCancel} isCancelling={isCancelling} />
+      <ConfirmDialog
+        open={dialog === 'reorder'}
+        title="Order these pieces again?"
+        description="We'll create a new order with the same items and take you to payment."
+        confirmLabel="Order again"
+        onClose={closeDialog}
+        onConfirm={handleReorder}
+      />
+      <ConfirmDialog
+        open={dialog === 'return'}
+        title="Return this order?"
+        description="Returns are accepted for damaged, defective or wrong items within 48 hours of delivery."
+        confirmLabel="Start return"
+        onClose={closeDialog}
+        onConfirm={handleReturn}
+      />
 
       {isStatusModalOpen && (
         <TrackOrderModal
@@ -2354,12 +700,9 @@ const OrderDetail = () => {
           loading={orderTrackLoading}
           error={orderTrackError}
           open={isStatusModalOpen}
-          onClose={() =>
-            setIsStatusModalOpen(false)
-          }
+          onClose={() => setIsStatusModalOpen(false)}
         />
       )}
-
     </div>
   );
 };

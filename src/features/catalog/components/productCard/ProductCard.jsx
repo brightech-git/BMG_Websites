@@ -261,7 +261,7 @@ const ProductCard = ({ item }) => {
                 )} */}
 
                 <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="text-[12px] sm:text-sm font-semibold tabular-nums text-black sm:text-lg">{formatCurrency(currentPrice)}</span>
+                    <span className="text-[12px] sm:text-sm font-semibold tabular-nums text-black ">{formatCurrency(currentPrice)}</span>
                     {originalPrice > currentPrice && (
                         <span className="text-[10px] sm:text-xs font-light tabular-nums text-black/50 line-through">{formatCurrency(originalPrice)}</span>
                     )}

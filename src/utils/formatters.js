@@ -1,6 +1,6 @@
 const locale = 'en-IN';
 const timeZone = 'Asia/Kolkata';
-const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR' });
+const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR' ,decimal :0 });
 const date = new Intl.DateTimeFormat(locale, {
   timeZone, day: 'numeric', month: 'long', year: 'numeric',
 });
@@ -24,7 +24,7 @@ function toNumber(value) {
   return NaN;
 }
 
-export function formatNumber(value, decimalPlaces = 2) {
+export function formatNumber(value, decimalPlaces = 0) {
   const number = toNumber(value);
   if (!Number.isFinite(number)) return '0';
 
@@ -34,14 +34,14 @@ export function formatNumber(value, decimalPlaces = 2) {
   }).format(number);
 }
 
-export function formatCurrency(value) {
+export function formatCurrency(value , decimal=0) {
   const number = toNumber(value);
-  return Number.isFinite(number) ? currency.format(number) : '—';
+  return Number.isFinite(number) ? `₹${number.toFixed(decimal)}` : '';
 }
 
 // Jewellery weights are supplied in grams.
 export function formatWeight(value, decimalPlaces = 3) {
-  return Number.isFinite(toNumber(value)) ? `${formatNumber(value, decimalPlaces)} g` : '—';
+  return Number.isFinite(toNumber(value)) ? `${formatNumber(value, decimalPlaces)} gm` : '—';
 }
 
 // Date-only and zone-less ISO values represent Indian calendar dates and local times.

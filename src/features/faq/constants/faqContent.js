@@ -143,7 +143,7 @@ export const faqContent = {
                 {
                     question: "What is your return policy?",
                     answer:
-                        "Unused items can be returned within 24–48 hours (except customized designs)."
+                        "Online orders cannot be returned. Orders can be cancelled before dispatch, and cancellation charges are applicable."
                 },
                 {
                     question: "Do you exchange gold-polished jewellery?",
@@ -322,7 +322,7 @@ MADURAI
                 {
                     question: "Return policy என்ன?",
                     answer:
-                        "பயன்படுத்தாத பொருட்கள் 24–48 மணி நேரத்தில் return செய்யலாம் (custom items exception)."
+                        "Online ஆர்டர்களுக்கு return இல்லை. Dispatch ஆவதற்கு முன் order-ஐ cancel செய்யலாம்; cancellation charges பொருந்தும்."
                 },
                 {
                     question: "Gold polish items exchange செய்யலாமா?",

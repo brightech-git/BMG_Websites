@@ -1,6 +1,6 @@
 'use client';
 import React from "react";
-import { ShieldCheck, Gem, RefreshCw } from "lucide-react";
+import { ShieldCheck, Gem, BadgeCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import DragScrollComponent from './DragScrollComponent';
 
@@ -16,7 +16,7 @@ const JewelleryBrandAssurance = ({
     const defaultAssurances = [
         { icon: <Gem color={iconColor} size={22} />, label: "Pure Silver Jewellery" },
         { icon: <ShieldCheck color={iconColor} size={22} />, label: "100% Authentic Guarantee" },
-        { icon: <RefreshCw color={iconColor} size={22} />, label: "Easy Return & Warranty" },
+        { icon: <BadgeCheck color={iconColor} size={22} />, label: "BIS Hallmarked Silver" },
     ];
 
     // Map passed assurances and apply fallback iconColor if not set

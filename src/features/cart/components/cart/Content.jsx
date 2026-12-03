@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Layers, Minus, LockKeyhole, RotateCcw, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Ban, BadgePercent, Check, ChevronDown, Clock3, Layers, Minus, LockKeyhole, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react';
 import { Button, Dialog, DialogContent, PremiumIcon, ShineBadge } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useCart } from '../../hooks/cart/useCartQuery';
@@ -308,13 +308,19 @@ function OrderSummary({ selectedCount, subtotal, savings, shippingFee, hasShippi
                 {[
                     { icon: ShieldCheck, text: 'BIS hallmarked 92.5 sterling silver' },
                     { icon: LockKeyhole, text: 'Secure, encrypted payments' },
-                   // { icon: RotateCcw, text: '30-day easy returns' },
                 ].map(({ icon: TrustIcon, text }) => (
                     <li key={text} className="flex items-center text-[10px] gap-2.5">
                         <PremiumIcon icon={TrustIcon} tone="silver" size="sm" className="size-5" />
                         {text}
                     </li>
                 ))}
+                <li className="flex items-center text-[10px] gap-2.5">
+                    <PremiumIcon icon={Ban} tone="silver" size="sm" className="size-5" />
+                    <span>
+                        No returns. Cancellation charges apply.{' '}
+                        <Link to="/terms-conditions" className="font-semibold text-black underline underline-offset-2 hover:text-primary">Terms</Link>
+                    </span>
+                </li>
             </ul>
         </section>
     );

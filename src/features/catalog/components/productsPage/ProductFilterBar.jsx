@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 
 import { resetFilters } from "../../../../redux/slices/filterSlice";
 import { formatCurrency, formatNumber, formatWeight } from "../../../../utils/index.js";
-import { useGetFilters, useGetProductsFilters } from "../../hooks/product/useFilterProducts";
+import { useGetFilters, useGetProductsFilters, useItemSizes } from "../../hooks/product/useFilterProducts";
 
 import { MobileFilterBar } from "../../../../component/filter/MobileFilterBar";
 import { DesktopFilterSidebar } from "../../../../component/filter/DesktopFilterSidebar";
@@ -203,8 +203,8 @@ export const SizeList = ({ sizeOptions, selectedSize, handleSizeChange, isDeskto
       >
         <input
           type="checkbox"
-          checked={selectedSize.has(size.sizeName)}
-          onChange={() => handleSizeChange(size.sizeName)}
+          checked={selectedSize.has(size.value ?? size.sizeName)}
+          onChange={() => handleSizeChange(size.value ?? size.sizeName)}
           className="size-4 shrink-0 cursor-pointer rounded accent-primary"
         />
         Size {size.sizeName}
@@ -258,7 +258,24 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
     return cleaned;
   }, [productFilters]);
 
-  const sizeOptions = rawApiFilters?.sizes ?? [];
+  const itemId = useMemo(() => new URLSearchParams(location.search).get("itemId"), [location.search]);
+  const { data: itemSizes } = useItemSizes(itemId);
+
+  // An item's own sizes (e.g. ring sizes) come first. The Size filter only
+  // shows when there is more than one size to choose from.
+  const sizeOptions = useMemo(() => {
+    if (itemId) {
+      const seen = new Set();
+      const list = (itemSizes ?? [])
+        .filter((s) => s && s.sizeName != null && String(s.sizeName).trim() !== "")
+        .filter((s) => s.sizeId != null)
+        // The name is shown; the id is what gets selected and sent.
+        .map((s) => ({ id: String(s.sizeId), value: String(s.sizeId), sizeName: String(s.sizeName).trim() }))
+        .filter((s) => (seen.has(s.value) ? false : seen.add(s.value)));
+      return list.length > 1 ? list : [];
+    }
+    return rawApiFilters?.sizes ?? [];
+  }, [itemId, itemSizes, rawApiFilters]);
   const subItemOptions = rawApiFilters?.subItems ?? [];
 
   const isRangeFilter = useCallback(
@@ -289,7 +306,13 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
     [location.search]
   );
   const selectedIds = useMemo(() => parseIds(params.get("filterIds")), [params]);
-  const selectedSize = useMemo(() => parseValues(params.get("sizeName")), [params]);
+  // Item sizes are picked by sizeId; the older size list still uses sizeName.
+  const sizeParam = itemId ? "sizeId" : "sizeName";
+  const selectedSize = useMemo(() => parseValues(params.get(sizeParam)), [params, sizeParam]);
+  const sizeLabel = useCallback(
+    (value) => sizeOptions.find((o) => (o.value ?? o.sizeName) === value)?.sizeName ?? value,
+    [sizeOptions]
+  );
   const selectedSubItem = useMemo(() => parseValues(params.get("subItemName")), [params]);
   const sortBy = params.get("sortBy") || "";
 
@@ -332,7 +355,7 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
   }
 
   function handleSizeChange(size) {
-    toggleParam("sizeName", selectedSize, size);
+    toggleParam(sizeParam, selectedSize, size);
   }
 
   function handleSubItemChange(category) {
@@ -354,7 +377,7 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
   function clearAll() {
     updateURL((query) => {
       for (const key of [...query.keys()]) {
-        if (["filterIds", "sizeName", "subItemName", "sortBy"].includes(key) || key.endsWith("Range")) {
+        if (["filterIds", "sizeName", "sizeId", "subItemName", "sortBy"].includes(key) || key.endsWith("Range")) {
           query.delete(key);
         }
       }
@@ -412,7 +435,7 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
     });
 
     [...selectedSize].forEach((s) => {
-      chips.push({ label: `Size: ${s}`, onRemove: () => handleSizeChange(s) });
+      chips.push({ label: `Size: ${sizeLabel(s)}`, onRemove: () => handleSizeChange(s) });
     });
 
     [...selectedSubItem].forEach((s) => {

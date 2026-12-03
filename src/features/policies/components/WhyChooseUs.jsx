@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Coins, Gem, PencilRuler, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Coins, Gem, LockKeyhole, PencilRuler, ShieldCheck } from 'lucide-react';
 import { PremiumIcon } from '@/components/ui';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -23,10 +23,9 @@ const REASONS = [
     text: 'Orders ship fully insured in tamper-proof packaging, and every packing is recorded on video.',
   },
   {
-    icon: RotateCcw,
-    title: 'Easy returns',
-    text: 'Received a damaged, defective or wrong piece? Raise a return within 48 hours of delivery.',
-    link: { to: '/cancellation-return-policy', label: 'Return policy' },
+    icon: LockKeyhole,
+    title: 'Secure payments',
+    text: 'Pay by UPI, cards or net banking through an encrypted checkout, or choose cash on delivery where available.',
   },
   {
     icon: Gem,

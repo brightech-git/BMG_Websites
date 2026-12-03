@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Layers, LockKeyhole, PackageCheck, RotateCcw, ShoppingBag, Weight, Zap, BadgePercent, Scale, Gem } from "lucide-react";
+import { ArrowRight, Layers, LockKeyhole, PackageCheck, ShoppingBag, Weight, Zap, BadgePercent, Scale, Gem } from "lucide-react";
 import { Button, DefaultBadge, PremiumIcon, ShineBadge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { formatCurrency, formatNumber, formatWeight } from "../../../../utils/index.js";
@@ -188,7 +188,7 @@ export default function ComboDetail({
             {[
               { icon: LockKeyhole, label: "Secure checkout" },
               { icon: PackageCheck, label: "Insured delivery" },
-              { icon: RotateCcw, label: "Easy returns" },
+              { icon: Gem, label: "92.5 silver" },
             ].map(({ icon: TrustIcon, label }) => (
               <li key={label} className="flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-black sm:flex-row sm:gap-1.5 sm:text-xs">
                 <TrustIcon className="size-3.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />

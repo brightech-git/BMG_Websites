@@ -2,7 +2,7 @@ import { usePayments } from "../../../payment/hooks/payment/usePaymentOption";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, Banknote, Briefcase, Check, ChevronDown, CreditCard, Home, Landmark, LockKeyhole,
+  ArrowLeft, ArrowRight, Ban, Banknote, Briefcase, Check, ChevronDown, CreditCard, Home, Landmark, LockKeyhole,
   MapPin, Pencil, Phone, Plus, QrCode, ShieldCheck, ShoppingBag, Truck,
 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -747,6 +747,13 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
                       <ShieldCheck className="size-4 text-success" strokeWidth={1.75} aria-hidden="true" />
                       You'll be taken to our secure payment partner to complete online payments.
                     </p>
+                    <p className="m-0 flex items-start gap-2 rounded-xl border border-black/[0.06] bg-primary-subtle/50 px-3 py-2.5 text-xs font-normal text-black">
+                      <Ban className="mt-px size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        Online orders can't be returned, and cancellation charges are applicable. By placing this order you agree to our{" "}
+                        <Link to="/terms-conditions" className="font-semibold text-black underline underline-offset-2 hover:text-primary">terms & conditions</Link>.
+                      </span>
+                    </p>
                   </fieldset>
                 )}
               </div>
@@ -798,6 +805,7 @@ const EnhancedCheckout = ({ initialCartItems, subtotal }) => {
             <div className="grid gap-2 border-t border-black/[0.06] bg-primary-subtle/50 px-5 py-4 text-xs text-black">
               <p className="m-0 flex items-center gap-2"><LockKeyhole className="size-3.5 text-primary" aria-hidden="true" />Secure, encrypted payments</p>
               <p className="m-0 flex items-center gap-2"><Truck className="size-3.5 text-primary" aria-hidden="true" />Tracked delivery to your door</p>
+              <p className="m-0 flex items-center gap-2"><Ban className="size-3.5 text-primary" aria-hidden="true" />No returns. Cancellation charges apply.</p>
             </div>
           </aside>
         </div>

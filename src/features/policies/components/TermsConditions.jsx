@@ -1,4 +1,4 @@
-import { Copyright, CreditCard, FileText, Gem, Image, Scale, Tag, TriangleAlert } from 'lucide-react';
+import { Ban, Copyright, CreditCard, FileText, Gem, Image, Scale, Tag, TriangleAlert } from 'lucide-react';
 import PolicyLayout, { PolicyList, PolicyNote } from './PolicyLayout';
 
 const sections = [
@@ -37,6 +37,22 @@ const sections = [
           'Cash on delivery: selected PIN codes only. A ₹50 COD fee may apply.',
         ]}
       />
+    ),
+  },
+  {
+    title: 'Cancellation & returns',
+    icon: Ban,
+    content: (
+      <>
+        <PolicyList
+          items={[
+            'We do not accept returns or exchanges on online orders.',
+            'Orders can be cancelled before dispatch. Cancellation charges are applicable.',
+            'Customised or made-to-order products cannot be cancelled.',
+          ]}
+        />
+        <PolicyNote>Please check the size, weight and product details before you place an order.</PolicyNote>
+      </>
     ),
   },
   {

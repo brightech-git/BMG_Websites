@@ -59,7 +59,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    : 2;
+ 
 }
 
 .return-flow__progress-dot {
@@ -72,7 +72,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    : 3;
+
     transition: all 0.3s ease;
     flex-shrink: 0;
 }
@@ -122,7 +122,7 @@
     margin: 0 -1px;
     transition: all 0.3s ease;
     position: relative;
-    : 1;
+
 }
 
 /* Step States */
@@ -976,8 +976,7 @@
     background: var(--overlay-bg);
     display: flex;
     justify-content: center;
-    align-items: center;
-    : 1000;
+  
     padding: 1.5rem;
     backdrop-filter: var(--overlay-blur);
 }

@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight, BadgeCheck, LockKeyhole, Mail, MapPin, Phone, Play, RotateCcw, Truck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Coins, LockKeyhole, Mail, MapPin, Phone, Play, Truck } from "lucide-react";
 import { PremiumIcon } from "@/components/ui";
 import { cn } from "@/lib/utils";
 // import Backtotop from "./Backtotop";
@@ -24,7 +24,7 @@ const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=BMG+Jewellers+
 const TRUST = [
   { icon: BadgeCheck, title: "92.5 BIS hallmarked", text: "Certified sterling silver" },
   { icon: Truck, title: "Insured delivery", text: "Sealed, tracked, across India" },
-  { icon: RotateCcw, title: "Easy returns", text: "Within 48 hours of delivery" },
+  { icon: Coins, title: "Live-rate pricing", text: "Today's silver rate, shown openly" },
   { icon: LockKeyhole, title: "Secure payments", text: "UPI, cards and net banking" },
 ];
 
@@ -39,7 +39,7 @@ const QUICK_LINKS = [
 const POLICY_LINKS = [
   { name: "Privacy policy", href: "/privacypolicy" },
   { name: "Terms & conditions", href: "/terms-conditions" },
-  { name: "Cancellation & returns", href: "/cancellation-return-policy" },
+  { name: "Cancellation policy", href: "/cancellation-return-policy" },
   { name: "Shipping policy", href: "/refund-policy" },
   { name: "Delivery & charges", href: "/delivery&shipping" },
   { name: "Risk & compliance", href: "/risk-compliance-policy" },

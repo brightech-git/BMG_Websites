@@ -9,7 +9,7 @@ const card = 'rounded-card border border-black/[0.06] bg-white shadow-[0_1px_2px
 const POLICY_LINKS = [
   { to: '/privacypolicy', label: 'Privacy policy', icon: ShieldCheck },
   { to: '/terms-conditions', label: 'Terms & conditions', icon: FileText },
-  { to: '/cancellation-return-policy', label: 'Cancellation & returns', icon: RotateCcw },
+  { to: '/cancellation-return-policy', label: 'Cancellation policy', icon: RotateCcw },
   { to: '/refund-policy', label: 'Shipping policy', icon: Truck },
   { to: '/delivery&shipping', label: 'Delivery times & charges', icon: Clock3 },
   { to: '/risk-compliance-policy', label: 'Risk & compliance', icon: Scale },

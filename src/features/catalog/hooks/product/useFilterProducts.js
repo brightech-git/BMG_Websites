@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { filterProducts, getProductsFilter, getRelatedProducts, getProductsFiltersContent ,getHeaderFitler} from "../../api/ProductService";
+import { filterProducts, getProductsFilter, getItemSizes, getRelatedProducts, getProductsFiltersContent ,getHeaderFitler} from "../../api/ProductService";
 
 export function useFilteredProducts(filters, pageSize) {
     return useInfiniteQuery({
@@ -45,6 +45,17 @@ export const useGetFilters = (itemName) => {
         staleTime: 5 * 60 * 1000,
         cacheTime: 15 * 60 * 1000,
         enabled: !!itemName, // Only run if itemName is provided
+    });
+}
+
+export const useItemSizes = (itemId) => {
+    return useQuery({
+        queryKey: ["itemSizes", itemId],
+        queryFn: () => getItemSizes(itemId),
+        staleTime: 5 * 60 * 1000,
+        gcTime: 15 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        enabled: !!itemId,
     });
 }
 

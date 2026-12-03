@@ -445,12 +445,12 @@ function OrderActions({ canReturn, canReorder, onReturn, onReorder, isReordering
           {isReordering ? 'Processing…' : 'Order again'}
         </Button>
       )}
-      {canReturn && (
+      {/* {canReturn && (
         <Button block variant="secondary" onClick={onReturn}>
           <PackageOpen aria-hidden="true" />
           Return this order
         </Button>
-      )}
+      )} */}
       <Link to="/products-page" className={cn(buttonVariants({ variant: 'secondary', glass: true }), 'w-full no-underline')}>
         Continue shopping
         <ArrowRight aria-hidden="true" />
@@ -557,7 +557,8 @@ const OrderDetail = () => {
   const currentStatus = orderTrackData?.current_status || 'PLACED';
   const items = orderTrackData?.order_items || [];
   const canCancel = Boolean(orderTrackData?.canCancel);
-  const canReturn = Boolean(orderTrackData?.canReturn || currentStatus?.toLowerCase() === 'delivered');
+  // Online orders can't be returned, so the Return button stays hidden.
+  const canReturn = false;
   // canReorder and canRetryPayment are separate backend flags.
   const canReorder = Boolean(orderTrackData?.canReorder);
   const canRetryPayment = Boolean(orderTrackData?.canRetryPayment);
@@ -668,7 +669,7 @@ const OrderDetail = () => {
             canReturn={canReturn}
             canReorder={canReorder}
             onReturn={() => setDialog('return')}
-            onReorder={requestReorder}
+           // onReorder={requestReorder}
             isReordering={isReordering}
           />
         </div>

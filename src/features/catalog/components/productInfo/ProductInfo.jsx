@@ -35,7 +35,6 @@ import {
   Medal,
   PackageCheck,
   Receipt,
-  RotateCcw,
   ScrollText,
   Sparkle,
   Users,
@@ -2325,7 +2324,7 @@ const ProductInfo = ({
                     {[
                       { icon: Gem, label: "Sterling silver" },
                       { icon: ShieldCheck, label: "BIS certified" },
-                      { icon: RotateCcw, label: "Easy returns" },
+                      { icon: CircleDollarSign, label: "Live-rate pricing" },
                       { icon: Gift, label: "Free shipping" },
                     ].map(({ icon: AssureIcon, label }) => (
                       <li key={label} className="flex flex-col items-center gap-2.5 text-center">
@@ -2456,7 +2455,7 @@ const ProductInfo = ({
                     {[
                       { icon: LockKeyhole, label: "Secure checkout" },
                       { icon: PackageCheck, label: "Insured delivery" },
-                      { icon: RotateCcw, label: "Easy returns" },
+                      { icon: BadgeCheck, label: "BIS hallmarked" },
                     ].map(({ icon: TrustIcon, label }) => (
                       <li key={label} className="flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-black sm:flex-row sm:gap-1.5 sm:text-xs">
                         <TrustIcon className="size-3.5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />

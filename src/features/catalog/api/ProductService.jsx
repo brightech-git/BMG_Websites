@@ -77,6 +77,19 @@ export const getProductsFilter = async (itemName) => {
     }
 }
 
+// Sizes made for one item, e.g. ring sizes: [{ sizeId, sizeName }]
+export const getItemSizes = async (itemId) => {
+    try {
+        const response = await PublicUrl.get(`/product/itemSize/${encodeURIComponent(itemId)}`, {
+            skipErrorToast: true,
+        });
+        return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+        console.error("getItemSizes error:", error.response?.data || error.message);
+        return [];
+    }
+}
+
 export const getRelatedProducts = async (itemCtrId) => {
     try {
         const response = await PublicUrl.get(`/product/related`,{

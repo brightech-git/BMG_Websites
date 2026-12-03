@@ -10,5 +10,5 @@ export async function getWebsiteMaintenance() {
         throw new Error("Unexpected maintenance response.");
     }
 
-    return data.find((entry) => entry?.isMaintenance === false) ?? null;
+    return data.find((entry) => entry.isMaintenance) ?? null;
 }

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import MaintenancePage from './features/maintenance/components/MaintenancePage';
 import { useWebsiteMaintenance } from './features/maintenance/hooks/useWebsiteMaintenance';
+import { getBackendOutage, subscribeToBackendOutage } from './api/backendOutage';
 
 import {QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
@@ -35,6 +36,11 @@ import { queryClient } from './component/reactQuery/queryClient';
 const maintenanceAccessKey = "bmg-maintenance-access";
 
 function Root() {
+  const backendUnavailable = useSyncExternalStore(
+    subscribeToBackendOutage,
+    getBackendOutage
+  );
+
   const [hasAccess, setHasAccess] = useState(() => {
     try {
       return localStorage.getItem(maintenanceAccessKey) === "granted";
@@ -54,7 +60,23 @@ function Root() {
 
   const { data: maintenance, isPending } = useWebsiteMaintenance();
 
-  console.log(maintenance,'maintenance')
+
+
+  if (backendUnavailable) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[var(--orange-50)] px-6 py-12 text-center">
+        <section className="w-full max-w-lg rounded-xl bg-white p-8 shadow-sm" aria-labelledby="backend-outage-title">
+          <h1 id="backend-outage-title" className="mb-3 text-2xl font-semibold">
+            We can’t reach our server right now
+          </h1>
+          <p className="mb-6">Please wait a moment and try again.</p>
+          <button type="button" className="btn btn-dark" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </section>
+      </main>
+    );
+  }
 
   if (isPending) {
     return (
@@ -95,7 +117,7 @@ root.render(
           <Root />
           <ToastContainer
             position="top-right"
-            autoClose={2000}
+            autoClose={2500}
             hideProgressBar={false}
             newestOnTop={false}
             closeOnClick

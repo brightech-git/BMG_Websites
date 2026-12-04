@@ -2,8 +2,9 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { logout } from "../redux/slices/userSlice";
 import { store } from "../store";
+import { reportBackendOutage } from "./backendOutage";
 
-//const BASE_URL = 'https://app.bmgjewellers.com/api/v1';
+// const BASE_URL = 'https://app.bmgjewellers.com/api/v1';
 const BASE_URL = 'http://localhost:8081/api/v1';
 
 const PublicUrl = axios.create({
@@ -37,6 +38,13 @@ PublicUrl.interceptors.response.use(
     (response) => response,
     (error) => {
         const status = error?.response?.status;
+
+        if (error?.code === "ERR_NETWORK" || status === 503) {
+            error.toastHandled = true;
+            reportBackendOutage();
+            return Promise.reject(error);
+        }
+
         const message = getApiErrorMessage(error);
 
         if (!error?.config?.skipErrorToast) {

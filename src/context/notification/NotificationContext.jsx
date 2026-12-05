@@ -1,5 +1,5 @@
 // src/context/NotificationContext.js
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from "react";
 import NotificationModal from "../../features/notifications/components/NotificationModal";
 import { useNotification as useRegisterNotification } from "../../features/notifications/hooks/notification/useNotificationQuery";
 import { requestForToken, onMessageListener } from "../../notification/firebase";
@@ -13,22 +13,53 @@ export const useNotification = () => useContext(NotificationContext);
 
 export const NotificationProvider = ({ children }) => {
     const [showPermissionModal, setShowPermissionModal] = useState(false);
-    const user = useSelector((state) => state.user.user) || {};
+    const user = useSelector((state) => state.user.user);
+    const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
+    const promptedDate = useRef("");
+    const promptKey = `bmg-notification-last-asked:${user?.id || user?.contactNumber || "account"}`;
     const [notifData, setNotifData] = useState({ title: "", message: "", image: "" });
     const { mutate: registerDevice } = useRegisterNotification();
 
-    console.log(showPermissionModal,'showPermissionModal');
+    const askNotification = useCallback((title, message) => {
+        if (!isAuthenticated || !("Notification" in window)) return;
+        if (Notification.permission !== "default") return;
 
-    // ---- Ask permission (only called manually) ----
-    const askNotification = (title, message) => {
-        if (Notification.permission === "default") {
-            setNotifData({ title, message });
-            console.log(title , message, 'askNotification');
-            setShowPermissionModal(true);
+        const today = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(new Date());
+        const promptId = `${promptKey}:${today}`;
+        if (promptedDate.current === promptId) return;
+
+        try {
+            if (localStorage.getItem(promptKey) === today) return;
+            localStorage.setItem(promptKey, today);
+        } catch {
+            // Keep the daily limit for this visit when browser storage is unavailable.
         }
-    };
+
+        promptedDate.current = promptId;
+        setNotifData({ title, message, image: "" });
+        setShowPermissionModal(true);
+    }, [isAuthenticated, promptKey]);
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            setShowPermissionModal(false);
+            return;
+        }
+
+        askNotification(
+            "Stay updated with BMG Jewellers",
+            "Enable notifications for order updates and news."
+        );
+    }, [isAuthenticated, askNotification]);
 
     const handleEnable = async () => {
+        setShowPermissionModal(false);
+        if (!isAuthenticated) return;
         const fcmToken = await requestForToken();
 
         console.log(fcmToken ,'notificationContext');
@@ -95,7 +126,7 @@ export const NotificationProvider = ({ children }) => {
 
             {/* Permission modal (only for asking notification permission) */}
             <NotificationModal
-                show={showPermissionModal}
+                show={isAuthenticated && showPermissionModal}
                 title={notifData.title}
                 message={notifData.message}
                 image={notifData.image}

@@ -1,178 +1,88 @@
-import React, { useRef } from 'react';
-import ProductCard from '../../features/catalog/components/productCard/ProductCard';
-import { useRelatedProducts } from '../../features/catalog/hooks/product/useFilterProducts';
-import { ChevronLeft, ChevronRight, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import ProductCard from "../../features/catalog/components/productCard/ProductCard";
+import { useRelatedProducts } from "../../features/catalog/hooks/product/useFilterProducts";
+import "./recently-viewed.css";
 
-const ShopRelatedUpdated = ({ itemCtrId }) => {
-    const scrollRef = useRef(null);
+export default function ShopRelated({ product }) {
+    const trackRef = useRef(null);
+    const headingId = useId();
+    const [edges, setEdges] = useState({ previous: false, next: false });
+    const assignedFilters = product.AllFilterIds ?? product.FilterIds ?? product.Filters ?? [];
+    const values = Array.isArray(assignedFilters)
+        ? assignedFilters
+        : String(assignedFilters).split(",");
+    const filterIds = [...new Set(values.map((entry) => Number(
+        typeof entry === "object" && entry !== null ? entry.id : entry
+    )).filter((id) => Number.isInteger(id) && id > 0))].sort((first, second) => first - second).join(",");
+    const { data = [], isLoading, isError, refetch } = useRelatedProducts(filterIds);
+    const products = data.filter((item) => String(item.TAGKEY) !== String(product.TAGKEY));
 
-    const { data, isLoading, isError } = useRelatedProducts(itemCtrId);
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
 
-    console.log(data,'datadata')
+        function updateEdges() {
+            setEdges({
+                previous: track.scrollLeft > 1,
+                next: track.scrollWidth - track.clientWidth - track.scrollLeft > 1,
+            });
+        }
+        const observer = new ResizeObserver(updateEdges);
+        observer.observe(track);
+        track.addEventListener("scroll", updateEdges, { passive: true });
+        updateEdges();
 
-    const relatedProducts = Array.isArray(data)
-        ? data
-        : [];
+        return () => {
+            observer.disconnect();
+            track.removeEventListener("scroll", updateEdges);
+        };
+    }, [products.length]);
 
-    const scroll = (direction) => {
-        if (!scrollRef.current) return;
-        const scrollAmount = 300; // Slightly increased for better experience
-        scrollRef.current.scrollBy({
-            left: direction === 'left' ? -scrollAmount : scrollAmount,
-            behavior: 'smooth',
+    function scroll(direction) {
+        const track = trackRef.current;
+        if (!track) return;
+        track.scrollBy({
+            left: direction * track.clientWidth,
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
-    };
+    }
+
+    if (!filterIds || (!isLoading && !isError && products.length === 0)) return null;
 
     return (
-        <section className="py-2 bg-orange-50 rounded-2xl shadow-base">
-            <div className="container mx-auto px-2 max-w-7xl">
-                {/* Header with navigation */}
-                <div className="flex items-center justify-between mb-4 bg-[var(--primary-card-color)]">
-                    <div>
-                         <h2 className="text-xl font-bold text-gray-800  flex items-center gap-2">
-                                     <Sparkles className="w-6 h-6 text-[#f16137]" />
-                                     You May Also Like
-                        </h2>
-                    </div>
-
-                    {/* Navigation buttons - Only show if there are products */}
-                    {relatedProducts.length > 0 && (
-                        <div className="flex items-center space-x-3">
-                            <button
-                                onClick={() => scroll('left')}
-                                className="p-2 rounded-full bg-white shadow-md hover:shadow-lg 
-                                         border border-orange-200 
-                                         hover:bg-orange-50 
-                                         transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
-                                         disabled:opacity-50 disabled:cursor-not-allowed"
-                                aria-label="Scroll left"
-                                disabled={isLoading}
-                            >
-                                <ChevronLeft className="w-5 h-5 text-gray-700" />
-                            </button>
-                            <button
-                                onClick={() => scroll('right')}
-                                className="p-2 rounded-full bg-white shadow-md hover:shadow-lg 
-                                         border border-orange-200 
-                                         hover:bg-orange-50 
-                                         transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
-                                         disabled:opacity-50 disabled:cursor-not-allowed"
-                                aria-label="Scroll right"
-                                disabled={isLoading}
-                            >
-                                <ChevronRight className="w-5 h-5 text-gray-700" />
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                {/* Loading State */}
-                {isLoading && (
-                    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
-                        {[...Array(4)].map((_, i) => (
-                            <div
-                                key={i}
-                                className="flex-shrink-0 w-64 md:w-72 lg:w-80 snap-start"
-                            >
-                                <div className="bg-white rounded-xl shadow-md 
-                                border border-orange-200 
-                                overflow-hidden h-full animate-pulse">
-
-                                    {/* Image Skeleton */}
-                                    <div className="w-full h-40 md:h-48 lg:h-52 bg-gray-300"></div>
-
-                                    {/* Text Skeleton */}
-                                    <div className="p-4 space-y-3">
-                                        <div className="h-4 bg-gray-300 rounded w-3/4"></div>
-                                        <div className="h-4 bg-gray-300 rounded w-1/2"></div>
-                                        <div className="h-4 bg-gray-300 rounded w-2/3"></div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        ))}
+        <section aria-labelledby={headingId} aria-busy={isLoading} className="viewed-shell !bg-white">
+            <div className="viewed-heading">
+                <h2 id={headingId} className="m-0 text-base font-bold sm:text-lg">You may also like</h2>
+                {(edges.previous || edges.next) && (
+                    <div className="viewed-controls">
+                        <button type="button" aria-label="Previous related products" disabled={!edges.previous} onClick={() => scroll(-1)}>
+                            <ChevronLeft size={18} aria-hidden="true" />
+                        </button>
+                        <button type="button" aria-label="Next related products" disabled={!edges.next} onClick={() => scroll(1)}>
+                            <ChevronRight size={18} aria-hidden="true" />
+                        </button>
                     </div>
                 )}
-
-
-                {/* Error State */}
-                {isError && (
-                    <div className="bg-red-50 border border-red-200 
-                                   rounded-xl p-2 mb-2">
-                        <div className="flex items-center gap-3">
-                            <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0" />
-                            <div>
-                                <h3 className="font-semibold text-red-800">
-                                    Failed to load products
-                                </h3>
-                                <p className="text-red-700 mt-1">
-                                    {typeof isError === 'string' ? isError : 'Please try again later'}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Empty State */}
-                {!isLoading && !isError && relatedProducts.length === 0 && (
-                    <div className="bg-gray-100 rounded-xl p-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-200 
-                                      flex items-center justify-center">
-                            <AlertCircle className="w-8 h-8 text-gray-500" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                            No related products found
-                        </h3>
-                        <p className="text-gray-600">
-                            We couldn't find any products related to this item
-                        </p>
-                    </div>
-                )}
-
-                {/* Products Grid - Horizontal Scroll */}
-                {!isLoading && !isError && relatedProducts.length > 0 && (
-                    <div className="relative">
-                        {/* Gradient overlays for better UX */}
-                        <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-orange-50 to-transparent z-10 pointer-events-none" />
-                        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-orange-50 to-transparent z-10 pointer-events-none" />
-
-                        {/* Scrollable container */}
-                        <div
-                            ref={scrollRef}
-                            className="flex gap-2  overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory"
-                            style={{
-                                scrollbarWidth: 'none', // Firefox
-                                msOverflowStyle: 'none', // IE/Edge
-                            }}
-                        >
-                            {/* Hide scrollbar for Chrome/Safari */}
-                            <style >{`
-                                .scrollbar-hide::-webkit-scrollbar {
-                                    display: none;
-                                }
-                            `}</style>
-
-                            {relatedProducts.map((item, index) => (
-                                <div
-                                    key={`${item.id || item._id || index}-${item.name}`}
-                                    className="flex-shrink-0 w-[45%] sm:w-[25%] md:w-66 lg:w-74 snap-start"
-                                >
-                                  
-                                        <ProductCard item={item} />
-                                  
-                                </div>
-                            ))}
-                        </div>
-
-                     
-                    </div>
-                )}
-
-       
-              
             </div>
+
+            {isLoading ? (
+                <div aria-label="Loading related products" className="viewed-track viewed-loading">
+                    {Array.from({ length: 4 }, (_, index) => <div key={index} className="viewed-skeleton" aria-hidden="true" />)}
+                </div>
+            ) : isError ? (
+                <button type="button" onClick={() => refetch()} className="min-h-11 text-sm text-primary underline">
+                    Couldn’t load related products. Try again
+                </button>
+            ) : (
+                <ul ref={trackRef} tabIndex={0} aria-label="Related products" className="viewed-track">
+                    {products.map((item) => (
+                        <li key={item.TAGKEY} className="viewed-item">
+                            <ProductCard item={item} />
+                        </li>
+                    ))}
+                </ul>
+            )}
         </section>
     );
-};
-
-export default ShopRelatedUpdated;
+}

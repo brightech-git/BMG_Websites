@@ -243,7 +243,7 @@ export default function ProductFilterBar({ totalResults = 0, resultsLoading, Ite
   const [activeMobileFilter, setActiveMobileFilter] = useState(null);
   const [isSortPanelOpen, setIsSortPanelOpen] = useState(false);
 
-  const filterContentParam = { isActive: true };
+  const filterContentParam = { isActive: true , isProductFilter :true };
 
   const { data: rawApiFilters, isLoading: filtersLoading } = useGetFilters(ItemName);
   const { data: productFilters, isLoading: productFiltersLoading } = useGetProductsFilters(filterContentParam);

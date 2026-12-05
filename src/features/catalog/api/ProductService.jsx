@@ -108,6 +108,7 @@ export const getProductsFiltersContent = async (filters) => {
         const response = await PublicUrl.get(`${BASE_URL}/grouped`, {
             params:filters
         })
+        console.log(response,'response')
         return response.data;
     }
     catch (error) {

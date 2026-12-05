@@ -54,6 +54,7 @@ import ImageGallery from "./ImageGallery";
 import ComboDetail from "./ComboDetail";
 import PriceBreakup from "./PriceBreakUp";
 import Shoprelated from "../../../../components/layouts/Shoprelated";
+import RecentlyViewedWrapper from "../../../../components/layouts/RecentlyViewedWrapper";
 import Breadcrumb from "../../../../components/layouts/Breadcrumb";
 import JewelleryBrandAssurance from "../../../../components/layouts/JewelleryBrandAssurance";
 import { useMobileGate } from "../../../auth/hooks/useMobileGate";
@@ -2565,7 +2566,8 @@ const ProductInfo = ({
           </ul>
         </section>
 
-        <Shoprelated itemCtrId={product.ITEMCTRID} />
+        <Shoprelated product={product} />
+        <RecentlyViewedWrapper embedded />
       </div>
     </div>
   );

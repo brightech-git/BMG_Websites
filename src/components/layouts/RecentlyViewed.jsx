@@ -5,7 +5,7 @@ import { useRecentlyViewed } from "../../features/catalog/hooks/recentlyViewed/u
 import ProductCard from "../../features/catalog/components/productCard/ProductCard";
 import "./recently-viewed.css";
 
-export default function RecentlyViewed() {
+export default function RecentlyViewed({ embedded = false }) {
   const headingId = useId();
   const trackId = useId();
   const trackRef = useRef(null);
@@ -46,8 +46,8 @@ export default function RecentlyViewed() {
   };
 
   return (
-    <section className="viewed-section" aria-labelledby={headingId} aria-busy={isLoading}>
-      <div className="viewed-shell">
+    <section className={embedded ? "" : "viewed-section"} aria-labelledby={headingId} aria-busy={isLoading}>
+      <div className={embedded ? "viewed-shell !bg-white" : "viewed-shell"}>
         <div className="viewed-heading">
           <div className="viewed-title">
             <span className="viewed-icon"><History size={18} aria-hidden="true" /></span>

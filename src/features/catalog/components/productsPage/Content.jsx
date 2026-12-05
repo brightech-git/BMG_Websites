@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Loader2, Search } from "lucide-react";
 import { useFilteredProducts } from "../../hooks/product/useFilterProducts";
-import { useNotification } from "../../../../context/notification/NotificationContext";
 import { formatNumber } from "../../../../utils/index.js";
 import ProductCard from "../productCard/ProductCard";
 import ProductFilterBar from "./ProductFilterBar";
@@ -58,7 +57,6 @@ export default function Content({ ItemName }) {
         () => Object.fromEntries(searchParams),
         [searchParams]
     );
-    const { askNotification } = useNotification();
     const sentinelRef = useRef(null);
     const {
         data,
@@ -83,9 +81,6 @@ export default function Content({ ItemName }) {
 
     const totalItems = data?.pages[0]?.totalProducts ?? products.length;
 
-    useEffect(() => {
-        askNotification("Welcome to BMG Jewellers", "Stay updated with important updates.");
-    }, []);
 
     useEffect(() => {
         const sentinel = sentinelRef.current;

@@ -1,36 +1,41 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useCategoryBanner } from "../../features/home/hooks/banner/useCategoryBanner";
 import fallbackImage from "../../assets/images/clouds-back.jpg";
 import "./BreadStyles.css";
 
+function BannerImage({ src, alt }) {
+    const [loaded, setLoaded] = useState(false);
+
+    return (
+        <img
+            src={src}
+            alt={alt}
+            className={`banner-image ${loaded ? "loaded" : "loading"}`}
+            ref={(image) => {
+                if (image?.complete && image.naturalWidth > 0 && !loaded) {
+                    setLoaded(true);
+                }
+            }}
+            onLoad={() => setLoaded(true)}
+            onError={(event) => {
+                if (event.currentTarget.src !== new URL(fallbackImage, window.location.href).href) {
+                    event.currentTarget.src = fallbackImage;
+                }
+                setLoaded(true);
+            }}
+            loading="lazy"
+        />
+    );
+}
+
 const Breadcrumbs = ({ itemId, subItemId, filterId, pages }) => {
-    const [isImageLoaded, setIsImageLoaded] = useState(false);
-
-    // Build params — only include non-empty values
-    const params = {
-        ...(itemId && { itemId }),
-        ...(subItemId && { subItemId }),
-        ...(filterId && { filterId }),
-        ...(pages && { pages }),
-    };
-
-    console.log(params, 'params');
-
-    const { data: bannerData, isLoading, isError } = useCategoryBanner(params);
-
+    const { data: bannerData, isError } = useCategoryBanner({
+        itemId,
+        subItemId,
+        filterIds: filterId,
+        pages,
+    });
     const banners = bannerData?.results || [];
-
-    console.log(banners, 'breadcrumb');
-
-    // Reset loading state whenever data or props change
-    useEffect(() => {
-        setIsImageLoaded(false);
-    }, [bannerData, itemId, subItemId, filterId, pages]);
-
-    const handleImageError = (e) => {
-        console.error("Failed to load banner image:", e.target.src);
-        e.target.src = fallbackImage;
-    };
 
     const renderFallbackBanner = () => (
         <div className="banner-wrapper">
@@ -62,17 +67,13 @@ const Breadcrumbs = ({ itemId, subItemId, filterId, pages }) => {
                             ? `https://app.bmgjewellers.com${item.image}`
                             : fallbackImage;
 
-                        console.log(imageSrc, 'imageSrc');
 
                         return (
                             <div key={item.id || index} className="banner-wrapper">
-                                <img
+                                <BannerImage
+                                    key={imageSrc}
                                     src={imageSrc}
                                     alt={item?.title || "Category Banner"}
-                                    className={`banner-image ${isImageLoaded ? "loaded" : "loading"}`}
-                                    onLoad={() => setIsImageLoaded(true)}
-                                    onError={handleImageError}
-                                    loading="lazy"
                                 />
                             </div>
                         );

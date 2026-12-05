@@ -59,13 +59,22 @@ export const useItemSizes = (itemId) => {
     });
 }
 
-export const useRelatedProducts = (itemCtrId) =>{
+export function useRelatedProducts(filterIds) {
     return useQuery({
-        queryKey: ["relatedProducts", itemCtrId],
-        queryFn: () => getRelatedProducts(itemCtrId),
+        queryKey: ["relatedProducts", filterIds],
+        enabled: Boolean(filterIds),
+        queryFn: async () => {
+            const response = await filterProducts({
+                filterIds,
+                page: 1,
+                pageSize: 10,
+            });
+            if (response.success === false) {
+                throw new Error("Could not load related products.");
+            }
+            return Array.isArray(response.data) ? response.data : [];
+        },
         staleTime: 5 * 60 * 1000,
-        cacheTime: 15 * 60 * 1000,
-        enabled: !!itemCtrId,
     });
 }
 
